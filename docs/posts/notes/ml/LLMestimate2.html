@@ -130,7 +130,7 @@
     <h1 class="post-title">LLM 估算 · 02 · 怎么估算训练的内存和计算需求</h1>
     <div class="post-meta">
       <time datetime="2026-03-12T00:00:00">2026-03-12</time>
-      <span class="post-stats">6581 字 · 约 15 分钟</span>
+      <span class="post-stats">6534 字 · 约 15 分钟</span>
       
       <a class="tag-chip" href="../../../index.html#tag=%E5%A4%A7%E6%A8%A1%E5%9E%8B">#大模型</a>
       
@@ -152,7 +152,7 @@
 <div class="arithmatex">\[C ≈ 6 × P × D\]</div>
 <!-- more -->
 <blockquote>
-<p>上接前文： <a href="https://meredith2328.github.io/post/LLMestimate/">怎么估算LLM的参数量和FLOPs？推一推、测一测 | 十派的玩具箱</a><br/>本部分推导与验证的公式基于<strong>激活值不会提前释放、而是全部保留</strong>的假设，得到了 <span class="arithmatex">\(A_{per\_layer} \approx 16BLd+2BhL^2\)</span> 的结论，后续实测也是基于这个结论。另外引言中的 <span class="arithmatex">\(C \approx 6 × P × D\)</span> 指计算量约等于六倍的参数量乘以训练token数。<br/>事实上，许多中间值通常在后续层进行计算时就已经释放了，相关讨论在 (a) 的“如果会提前释放，不同时保存所有激活值？”部分，结论应为 <span class="arithmatex">\(A_{per\_layer}=9BLd+2BhL^2\)</span> 。<br/>撰写过程中借助了DeepSeek v3.2生成相关代码、以及处理一部分计算工作。<br/>另外，本篇只是个人基于现在已知的知识做的具有阶段性、一定合理性的推测，不代表真正的事实：不代表PyTorch、CUDA的实际工程实现。后者还需要更多的调查研究才能得出更好的结论。<br/>edit time: 2026-03-13 11:12:50</p>
+<p>上接前文： <a href="https://meredith2328.github.io/post/LLMestimate/">怎么估算LLM的参数量和FLOPs？推一推、测一测 | 十派的玩具箱</a><br/>本部分推导与验证的公式基于<strong>激活值不会提前释放、而是全部保留</strong>的假设，得到了 <span class="arithmatex">\(A_{per\_layer} \approx 16BLd+2BhL^2\)</span> 的结论，后续实测也是基于这个结论。另外引言中的 <span class="arithmatex">\(C \approx 6 × P × D\)</span> 指计算量约等于六倍的参数量乘以训练token数。<br/>事实上，许多中间值通常在后续层进行计算时就已经释放了，相关讨论在 (a) 的“如果会提前释放，不同时保存所有激活值？”部分，结论应为 <span class="arithmatex">\(A_{per\_layer}=9BLd+2BhL^2\)</span> 。<br/>撰写过程中借助了DeepSeek v3.2生成相关代码、以及处理一部分计算工作。<br/>另外，这里的估算只代表个人目前的推算，不代表 PyTorch、CUDA 实际的工程实现。<br/>edit time: 2026-03-13 11:12:50</p>
 </blockquote>
 <h2 id="原始问题整理">原始问题整理</h2>
 <blockquote>

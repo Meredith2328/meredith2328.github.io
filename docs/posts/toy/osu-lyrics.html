@@ -17,11 +17,11 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="generator" content="pilog">
   <title>给 osu!lazer 接一条歌词时间轴 · 10PI&#39;S BLOG丨十派的玩具箱</title>
-  <meta name="description" content="用 tosu 读取 osu!lazer 的谱面时间，把 LRCLIB 的歌词版本选对，再按时间戳配上中文；几个看似简单的地方各有坑。">
+  <meta name="description" content="用 tosu 读取 osu!lazer 的谱面时间，把 LRCLIB 的歌词版本选对，再按时间戳配上中文；几个地方各有各的坑。">
   <meta property="og:type" content="article">
   <meta property="og:site_name" content="10PI&#39;S BLOG丨十派的玩具箱">
   <meta property="og:title" content="给 osu!lazer 接一条歌词时间轴">
-  <meta property="og:description" content="用 tosu 读取 osu!lazer 的谱面时间，把 LRCLIB 的歌词版本选对，再按时间戳配上中文；几个看似简单的地方各有坑。">
+  <meta property="og:description" content="用 tosu 读取 osu!lazer 的谱面时间，把 LRCLIB 的歌词版本选对，再按时间戳配上中文；几个地方各有各的坑。">
   <link rel="canonical" href="https://meredith2328.github.io/posts/toy/osu-lyrics.html">
   
   
@@ -130,7 +130,7 @@
     <h1 class="post-title">给 osu!lazer 接一条歌词时间轴</h1>
     <div class="post-meta">
       <time datetime="2026-09-26T00:00:00">2026-09-26</time>
-      <span class="post-stats">2748 字 · 约 7 分钟</span>
+      <span class="post-stats">2553 字 · 约 6 分钟</span>
       
       <a class="tag-chip" href="../../index.html#tag=%E5%A5%87%E6%80%AA%E7%9A%84%E4%B8%9C%E8%A5%BF">#奇怪的东西</a>
       
@@ -150,24 +150,24 @@
   
 
   <div class="post-body markdown-body" data-chapters="0" data-per-page="0">
-    <p>打 osu!lazer 时，我想把日文原词和中文翻译放在屏幕边上，选歌预览时也能看见。真正费工夫的不是画一个透明窗口，而是回答三个问题：现在放的是哪一首、歌词文件是不是这首歌的这个版本、这一帧该显示哪一句。</p>
+    <p>打 osu!lazer 时，我想把日文原词和中文翻译放在屏幕边上，选歌预览时也能看见。真正费工夫的是三件事：现在放的是哪一首、歌词文件是不是这首歌的这个版本、这一帧该显示哪一句。</p>
 <p><a href="https://github.com/Meredith2328/osulyrics">osu!lyrics 的 Windows 版和源码</a>已经放在 GitHub。它是游戏外的独立窗口，下面这张图是在 osu!lazer 选歌界面实际运行时截的；小窗可以收起，歌词留在原位。</p>
 <p><img alt="osu!lazer 选歌界面中的 osu!lyrics：控制小窗、同步原文与中文译文" src="assets/osu-lyrics-window.png"/></p>
 <!-- more -->
 <h2 id="先取得游戏的时间-而不是猜时间">先取得游戏的时间，而不是猜时间</h2>
-<p>我没有去改 osu! 的源码，也没有从窗口标题猜歌名。程序第一次运行时可以单独安装 <a href="https://github.com/tosuapp/tosu">tosu</a>；它在本机提供状态接口，osu!lyrics 每隔约 100 毫秒读取 <code>127.0.0.1:24050/json/v2</code>。<a href="https://github.com/Meredith2328/osulyrics/blob/main/src/osu.cjs"><code>normalizeTosu</code></a>把返回值收成一份固定的数据：谱面的 Unicode/罗马字曲名、歌手、难度名、当前谱面时间 <code>beatmap.time.live</code>、音频长度 <code>mp3Length</code>、暂停状态，以及打图时 Mod 的播放倍率。tosu 负责观察游戏，我的窗口只负责歌词。这条边界也让工具不用随 osu! 的内部结构一起编译。</p>
+<p>我没有去改 osu! 的源码，也没有从窗口标题猜歌名。程序第一次运行时可以单独安装 <a href="https://github.com/tosuapp/tosu">tosu</a>；它在本机提供状态接口，osu!lyrics 每隔约 100 毫秒读取 <code>127.0.0.1:24050/json/v2</code>。<a href="https://github.com/Meredith2328/osulyrics/blob/main/src/osu.cjs"><code>normalizeTosu</code></a>把返回值收成一份固定的数据：谱面的 Unicode/罗马字曲名、歌手、难度名、当前谱面时间 <code>beatmap.time.live</code>、音频长度 <code>mp3Length</code>、暂停状态，以及打图时 Mod 的播放倍率。tosu 负责读游戏状态，我的窗口只负责显示歌词。</p>
 <p>只在前端拿到一次时间后靠 <code>Date.now()</code> 一直往前推，短时间看不出问题，暂停、重试、切歌后却会漂。现在的规则是：<strong>以 tosu 的最近一次谱面时间为准，只在两次采样之间补一点画面时间</strong>。<a href="https://github.com/Meredith2328/osulyrics/blob/main/src/playback-clock.js"><code>advancePosition</code></a>最多补 180 毫秒，并乘当前播放倍率；一旦暂停或断开就停在采样值，不再自走。重新采样会直接校正位置，所以重试也不会继承上一轮的计时。</p>
 <p>歌曲结束还有一条独立边界。打图最后一个物件不等于音频结束，而短版歌曲的 LRC 可能来自更长的录音。程序优先用 <code>mp3Length</code> 判断音频终点，到达后停止显示；进入结算画面也会清掉歌词。选歌预览则继续使用 tosu 报告的 <code>live</code> 时间，第一句还没到时不提前亮出后面的词。LRC 自身的固定偏差留给每首歌的校时值处理，避免把“文件偏了 0.5 秒”和“播放时钟漂了”混在一起。</p>
 <h2 id="歌名相同-不代表歌词就是同一份">歌名相同，不代表歌词就是同一份</h2>
-<p>带时间戳的歌词从 <a href="https://lrclib.net/docs">LRCLIB</a> 取。先查本地 LRC，再查在线候选；本地导入或编辑过的文本优先。搜索词会试 Unicode 曲名和罗马字曲名，也会去掉 <code>TV Size</code> 等版本后缀，但<strong>去掉后缀只是为了找到候选，不是直接认定候选可用</strong>。真正选择时还要看音频长度。这样 <code>Gurenge (TV Size)</code> 能找到名字略有差异的歌词，同时不会把完整录音的时间轴套在短版上。</p>
-<p><a href="https://github.com/Meredith2328/osulyrics/blob/main/src/lyrics.cjs"><code>rankLyrics</code></a>给曲名、歌手、时长和歌词语言分别计分。曲名完全相同加 70 分，歌手完全相同加 40 分；时长差在 12 秒内加 25 分，差到 45 秒以上则扣 100 分。自动选用还要求至少 75 分；若前两名分数接近、时长却差了 15 秒以上，就交给用户挑。这个保守规则比“搜索第一条就是答案”更符合打图场景。</p>
+<p>带时间戳的歌词从 <a href="https://lrclib.net/docs">LRCLIB</a> 取。先查本地 LRC，再查在线候选；本地导入或编辑过的文本优先。搜索词会试 Unicode 曲名和罗马字曲名，也会去掉 <code>TV Size</code> 等版本后缀，但去掉后缀只是为了找到候选，选的时候还要核对音频长度。这样 <code>Gurenge (TV Size)</code> 能找到名字略有差异的歌词，同时不会把完整录音的时间轴套在短版上。</p>
+<p><a href="https://github.com/Meredith2328/osulyrics/blob/main/src/lyrics.cjs"><code>rankLyrics</code></a>给曲名、歌手、时长和歌词语言分别计分。曲名完全相同加 70 分，歌手完全相同加 40 分；时长差在 12 秒内加 25 分，差到 45 秒以上则扣 100 分。自动选用还要求至少 75 分；若前两名分数接近、时长却差了 15 秒以上，就交给用户挑。</p>
 <p>语言也不能只看曲名。<code>Love Letter - YOASOBI</code> 有英语和日语歌词候选，曲名与歌手可以完全一样。程序检查 LRC 正文的假名分布；谱面没有明确写 English Version、且候选同时有英日两种时，优先日文。过去自动缓存过的英文候选也会重新复核，但用户手动选定的版本不会被覆盖。</p>
 <p>合集谱面更麻烦：<code>Various Artists - 6k Starter Pack</code> 的实际歌名可能写在难度里。<a href="https://github.com/Meredith2328/osulyrics/blob/main/src/osu.cjs"><code>parseCompilationDifficulty</code></a>只对符合“合集作者 + 曲包标题”的谱面尝试从难度名拆出歌手和歌名；普通谱面的 <code>Hard</code>、<code>Expert</code> 不会误当曲名。缓存键也随之使用拆出的歌曲信息，避免同一个 Pack 里的几首歌共用一份歌词。</p>
-<p>LRCLIB 返回 503 时，<a href="https://github.com/Meredith2328/osulyrics/blob/main/src/lrclib-client.cjs">请求层</a>按 <code>Retry-After</code> 或递增间隔有限次重试。搜索仍失败，就尝试仅曲名查询和另一个元数据接口；持续不可用时保留已有歌词，并允许导入 LRC。这些回退只改变获取途径，不放宽版本判断。</p>
+<p>LRCLIB 返回 503 时，<a href="https://github.com/Meredith2328/osulyrics/blob/main/src/lrclib-client.cjs">请求层</a>按 <code>Retry-After</code> 或递增间隔有限次重试。搜索仍失败，就尝试仅曲名查询和另一个元数据接口；持续不可用时保留已有歌词，并允许导入 LRC。</p>
 <h2 id="翻译要跟着时间戳走-也要能被取消">翻译要跟着时间戳走，也要能被取消</h2>
-<p>LRC 允许同一时间戳出现两行。解析时把同一时刻的原文、译文配成一条记录，原有的双语歌词便不用再翻译。只有缺少中文的行才会交给机器翻译。当前实现每次最多送 8 行到 Google 翻译的非官方网页接口；如果返回结果的行数和输入不一致，就逐行重试，避免译文整体错位。机器译文会标明来源，服务失败时仍保留原词。使用这个功能时歌词文本会发送给 Google，接口没有稳定性保证。</p>
+<p>LRC 允许同一时间戳出现两行。解析时把同一时刻的原文、译文配成一条记录，原有的双语歌词便不用再翻译。只有缺少中文的行才会交给机器翻译。当前实现每次最多送 8 行到 Google 翻译的非官方网页接口；如果返回结果的行数和输入不一致，就逐行重试，避免译文整体错位。机器译文会标明来源，翻不了就保留原词；走的是网页接口，稳不稳定不好说。</p>
 <p>更隐蔽的问题是异步返回。用户切到下一首歌、改选另一版歌词，或者正在本地编辑时，上一个翻译请求可能刚好完成。<a href="https://github.com/Meredith2328/osulyrics/blob/main/src/lyrics-service.cjs"><code>LyricsService</code></a>用 <code>generation</code> 标记当前歌曲、用 <code>selectionToken</code> 标记当前歌词版本；写回前还检查本地文件是否已被改动。只要任何一个条件变了，旧结果就不能覆盖新歌或手工修改的内容。搜索请求也有自己的 <code>searchRun</code> 和取消信号，快速滚动选歌时不会让慢请求倒灌到当前面板。</p>
-<p>界面用 Electron 的透明置顶窗口实现，位置、外观、锁定状态和每首歌的校时保存在本机。游戏、谱面、音乐和歌词不随安装包分发；osu! 的游戏素材归 osu!/ppy 等权利人，歌曲与歌词归各自权利人。这个小工具只是为了游玩时少在屏幕和歌词页面之间来回切。</p>
+<p>界面用 Electron 的透明置顶窗口实现，位置、外观、锁定状态和每首歌的校时都保存在本地。</p>
   </div>
 
   

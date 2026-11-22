@@ -12,21 +12,21 @@
         <link>https://meredith2328.github.io/posts/toy/osu-lyrics.html</link>
         <guid isPermaLink="false">https://meredith2328.github.io/posts/toy/osu-lyrics.html</guid>
         <pubDate>Sat, 26 Sep 2026 00:00:00 -0000</pubDate>
-        <description>用 tosu 读取 osu!lazer 的谱面时间，把 LRCLIB 的歌词版本选对，再按时间戳配上中文；几个看似简单的地方各有坑。</description>
+        <description>用 tosu 读取 osu!lazer 的谱面时间，把 LRCLIB 的歌词版本选对，再按时间戳配上中文；几个地方各有各的坑。</description>
       </item>
       <item>
         <title>尝试用 Jev 游玩手机上的黑洞大作战 (HOLEIN) 游戏</title>
         <link>https://meredith2328.github.io/posts/toy/jev-holein.html</link>
         <guid isPermaLink="false">https://meredith2328.github.io/posts/toy/jev-holein.html</guid>
         <pubDate>Sun, 20 Sep 2026 00:00:00 -0000</pubDate>
-        <description>&lt;strong&gt;Jev 这种自称是为程序而生的、快速决策的 System One 模型，游玩实际的手机游戏体验如何？&lt;/strong&gt; 我选了 Android 上的 HOLEIN （黑洞大作战）。目标很朴素：黑洞移动、吞小物体、逐渐长大，直到能吞掉整张地图。  Jev &lt;strong&gt;不看图片&lt;/strong&gt;（&lt;strong&gt;所以对游戏环境的建模需要你自己来做&lt;/strong&gt;！）、不操作手机，也不拥有循环。它是模型，而不是Agent…</description>
+        <description>&lt;strong&gt;Jev 这种自称是为程序而生的、快速决策的 System One 模型，游玩实际的手机游戏体验如何？&lt;/strong&gt; 我选了 Android 上的 HOLEIN （黑洞大作战）。目标很朴素：黑洞移动、吞小物体、逐渐长大，直到能吞掉整张地图。  Jev &lt;strong&gt;不看图片&lt;/strong&gt;（&lt;strong&gt;所以对游戏环境的建模需要你自己来做&lt;/strong&gt;！），也不直接操作手机或跑循环，它只负责在代码给出的有限选项里，返回带概率和置信度的结构化判断。 除了 Jev 之外的代码系统都得自己写。 初版验证用 Playground…</description>
       </item>
       <item>
         <title>AnotherTODO：把待办留在终端，也留在自己手里</title>
         <link>https://meredith2328.github.io/posts/toy/anothertodo.html</link>
         <guid isPermaLink="false">https://meredith2328.github.io/posts/toy/anothertodo.html</guid>
         <pubDate>Sat, 05 Sep 2026 00:00:00 -0000</pubDate>
-        <description>一个本地优先的终端待办工具：一行自然语言输入、TUI 管理、可靠提醒，以及把私有数据同步到自己的 Git 仓库。</description>
+        <description>一个本地优先的终端待办工具：一行自然语言输入、TUI 管理、提醒，以及把私有数据同步到自己的 Git 仓库。</description>
       </item>
       <item>
         <title>一个最简 Coding Agent 的完整解剖——结合 pi 的架构与真实会话数据</title>
@@ -54,7 +54,7 @@
         <link>https://meredith2328.github.io/posts/notes/ml/science-of-dl.html</link>
         <guid isPermaLink="false">https://meredith2328.github.io/posts/notes/ml/science-of-dl.html</guid>
         <pubDate>Tue, 11 Aug 2026 00:00:00 -0000</pubDate>
-        <description>这篇论文提出一个核心主张：深度学习正在形成一套真正的科学理论，而它的形态将是一种“学习力学”——从第一性原理出发、高度数学化地研究训练过程的动力学。作者将机制可解释性比作“深度学习的生物学”（定性解剖模型），而学习力学则是“深度学习的物理学”（定量研究学习如何展开）。全文围绕一个关键观察展开：学习就是参数空间中的运动，而物理学提供了思考运动的成熟工具；加之深度学习系统完全可测量，这为理论研究创造了前所未有的条件。 论文从五个“口袋”论证理论正在涌现：**存在可解析求解的设定、有洞察力的极限揭示基本行为、简单方程捕…</description>
+        <description>这篇论文提出，深度学习正在形成一套“学习力学”——从第一性原理出发、用数学研究训练过程的动力学。作者把机制可解释性比作“深度学习的生物学”（定性解剖模型），而学习力学则是“深度学习的物理学”（定量研究学习如何展开）：学习就是参数空间中的运动，而深度学习系统又完全可测量，刚好适合用物理学的思路去研究。 论文从五个方向举证理论正在成形：&lt;strong&gt;可解析求解的设定、有洞察力的极限、捕捉宏观统计量的简单方程、可解耦理解的超参数、跨设定的普适现象。&lt;/strong&gt; 各节从深度线性网络的“简单性偏好”讲到神经缩放定律、边缘稳定性、μP…</description>
       </item>
       <item>
         <title>抓到一个会“假装训练”的 bug：TRL 1.9.2 续训 LoRA 时优化器是空的</title>

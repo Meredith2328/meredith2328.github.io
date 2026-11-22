@@ -130,7 +130,7 @@
     <h1 class="post-title">结合nanovllm的FlashAttention和PagedAttention主要原理概述</h1>
     <div class="post-meta">
       <time datetime="2026-05-16T00:00:00">2026-05-16</time>
-      <span class="post-stats">9548 字 · 约 22 分钟</span>
+      <span class="post-stats">9565 字 · 约 22 分钟</span>
       
       <a class="tag-chip" href="../../../index.html#tag=%E5%A4%A7%E6%A8%A1%E5%9E%8B">#大模型</a>
       
@@ -208,9 +208,9 @@ PagedAttention用于高效管理推理的KV Cache（外部推理范畴）。</p>
 <li>第四步：</li>
 </ul>
 <div class="arithmatex">\[m_{new} \leftarrow \max\{4,3\}=4\]</div>
-<div class="arithmatex">\[l_{new} \leftarrow . \times e^{4-4} + e^{3-4} \approx 1.5529\]</div>
+<div class="arithmatex">\[l_{new} \leftarrow 1.1851 \times e^{4-4} + e^{3-4} \approx 1.5529\]</div>
 <p>看到全部四个元素时的 <span class="arithmatex">\([m,l]\)</span> 更新为 <span class="arithmatex">\([4,1.5529]\)</span> 。</p>
-<p>忽略掉一些数值上的舍入误差（当然，也可以通过解析解完全相同来验证），会发现 <span class="arithmatex">\(l\)</span> 的结果恰好等于我们对 <span class="arithmatex">\(x=[2,1,3,4]\)</span> 希望求的分母求和项 <span class="arithmatex">\(l=e^{2-4}+e^{1-4}+e^{3-4}+e^{4-4}\)</span> 。</p>
+<p>忽略掉一些数值上的舍入误差（当然，也可以通过解析解完全相同来验证），会发现 <span class="arithmatex">\(l\)</span> 的结果恰好等于我们对 <span class="arithmatex">\(x=[2,1,4,3]\)</span> 希望求的分母求和项 <span class="arithmatex">\(l=e^{2-4}+e^{1-4}+e^{4-4}+e^{3-4}\)</span> 。</p>
 <h2 id="题目3-flashattention的核心思想">题目3：FlashAttention的核心思想</h2>
 <p>现在我们有了标准Attention需要乘 <span class="arithmatex">\(N \times N\)</span> 的 <span class="arithmatex">\(S\)</span> 矩阵（显存爆炸），
 Softmax可以在不存全部值的情况下在线计算这两个知识。
@@ -380,7 +380,7 @@ O_1 = \frac{O}{l} = \begin{bmatrix}2/2.986 &amp; 1.493/2.986 \\ 1.493/2.986 &amp
 原版算法的 <span class="arithmatex">\(K/V\)</span> 在外层，<span class="arithmatex">\(Q\)</span> 在内层。这是为了共用。</p>
 <p>原版算法最后才做归一化（<span class="arithmatex">\(\text{diag}(l_i^{new})^{-1}\)</span> 乘在前面），写到HBM时 <span class="arithmatex">\(O_i\)</span> 已经是归一化后的值，下一轮循环可以直接使用（不用再除以 <span class="arithmatex">\(l\)</span>），我们这里的简化版算法是在 <span class="arithmatex">\(Q\)</span> 块全部循环结束后统一进行归一化的。</p>
 <p>原版算法有堪称实现灵魂的块大小计算公式 <span class="arithmatex">\(B_c=\lceil \frac{M}{4d} \rceil\)</span> 和 <span class="arithmatex">\(B_r = \min(\lceil \frac{M}{4d} \rceil,d)\)</span> ，保证 <span class="arithmatex">\(Q_i,K_j,V_j,O_i\)</span> 能同时放进SRAM，我们未对这一部分做阐述。</p>
-<p>原版用 diag⁡(ℓ)diag(ℓ) 来表达「逐行缩放」，数学上更严谨，也对应代码实现（广播乘法）。
+<p>原版用 <span class="arithmatex">\(\operatorname{diag}(\ell)\)</span> 来表达「逐行缩放」，数学上更严谨，也对应代码实现（广播乘法）。
 简化用 <code>O * e^(m - m_new)</code> 隐式假设逐行乘，没有强调向量和矩阵的广播语义。</p>
 <h2 id="题目4-pagedattention的显存管理优势">题目4：PagedAttention的显存管理优势</h2>
 <p>在生成文本时，每次只生成一个新的token，但做这个token的预测时，需要它之前所有token的 <span class="arithmatex">\(K\)</span> 和 <span class="arithmatex">\(V\)</span> 。标准做法是把之前算过的 <span class="arithmatex">\(K\)</span> 和 <span class="arithmatex">\(V\)</span> 存起来，避免重复计算，这就是<strong>KV Cache</strong>。</p>

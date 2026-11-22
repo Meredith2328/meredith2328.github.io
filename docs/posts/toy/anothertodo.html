@@ -17,11 +17,11 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="generator" content="pilog">
   <title>AnotherTODO：把待办留在终端，也留在自己手里 · 10PI&#39;S BLOG丨十派的玩具箱</title>
-  <meta name="description" content="一个本地优先的终端待办工具：一行自然语言输入、TUI 管理、可靠提醒，以及把私有数据同步到自己的 Git 仓库。">
+  <meta name="description" content="一个本地优先的终端待办工具：一行自然语言输入、TUI 管理、提醒，以及把私有数据同步到自己的 Git 仓库。">
   <meta property="og:type" content="article">
   <meta property="og:site_name" content="10PI&#39;S BLOG丨十派的玩具箱">
   <meta property="og:title" content="AnotherTODO：把待办留在终端，也留在自己手里">
-  <meta property="og:description" content="一个本地优先的终端待办工具：一行自然语言输入、TUI 管理、可靠提醒，以及把私有数据同步到自己的 Git 仓库。">
+  <meta property="og:description" content="一个本地优先的终端待办工具：一行自然语言输入、TUI 管理、提醒，以及把私有数据同步到自己的 Git 仓库。">
   <link rel="canonical" href="https://meredith2328.github.io/posts/toy/anothertodo.html">
   
   
@@ -130,7 +130,7 @@
     <h1 class="post-title">AnotherTODO：把待办留在终端，也留在自己手里</h1>
     <div class="post-meta">
       <time datetime="2026-09-05T00:00:00">2026-09-05</time>
-      <span class="post-stats">1371 字 · 约 4 分钟</span>
+      <span class="post-stats">1252 字 · 约 3 分钟</span>
       
       <a class="tag-chip" href="../../index.html#tag=%E9%A1%B9%E7%9B%AE">#项目</a>
       
@@ -160,7 +160,7 @@
 <h2 id="一行写下去-剩下的交给工具">一行写下去，剩下的交给工具</h2>
 <p><code>atd add "后天 买牛奶 很急 @18:30"</code> 会从一行文本里识别日期、时间、紧急度和提醒；标签、项目、备注、子任务、等待日期与重复规则也都能混写。写完后既可以继续在命令行里查询、完成和撤销，也可以直接输入 <code>atd</code> 进入交互式 TUI。</p>
 <p><img alt="AnotherTODO 的终端 TUI：按日期分组显示任务、优先级、状态与提醒" src="assets/anothertodo-tui.png"/></p>
-<p>工具还提供了几件很实用的“后半程”能力：</p>
+<p>除了记事，还有几个用得上的功能：</p>
 <ul>
 <li>提醒 watcher 用系统通知、邮件或自定义 hook 投递；失败会指数退避重试。</li>
 <li>任务支持父子关系、归档、取消、搜索、统计和 JSON/CSV/Markdown 导出。</li>
@@ -180,8 +180,7 @@ storage / reminders / sync
 ~/.atd/*.jsonl + config.toml
 </code></pre>
 <p>一行输入先在 <a href="https://github.com/Meredith2328/anothertodo/blob/main/src/core/parse.ts"><code>core/parse.ts</code></a> 中被解析成结构化字段；CLI 与 TUI 都只调用 <a href="https://github.com/Meredith2328/anothertodo/blob/main/src/app/service.ts"><code>ApplicationService</code></a>，不直接改任务。这样“完成重复任务后派生下一次”“编辑时清掉某个字段”一类规则只写一次，也不会因界面不同而分叉。</p>
-<p>数据层以 <a href="https://github.com/Meredith2328/anothertodo/blob/main/src/contracts.ts"><code>contracts.ts</code></a> 的 Zod schema 为契约。写入采用文件锁、写入后 <code>fsync</code> 与原子替换；归档有事务日志，提醒通过租约认领避免多个 watcher 重复投递。这些设计并不抢戏，但让这个看似很小的工具在多个进程、意外中断和跨设备同步时仍能守住数据。</p>
-<p>如果你也偏好“数据在自己手里、界面尽量少打扰”的待办方式，可以直接从 <a href="https://github.com/Meredith2328/anothertodo">项目仓库</a> 获取源码或安装包。</p>
+<p>数据层以 <a href="https://github.com/Meredith2328/anothertodo/blob/main/src/contracts.ts"><code>contracts.ts</code></a> 的 Zod schema 为契约。写入采用文件锁、写入后 <code>fsync</code> 与原子替换；归档有事务日志，提醒通过租约认领避免多个 watcher 重复投递，多进程、意外中断或跨设备同步时都能把数据守住。</p>
   </div>
 
   
