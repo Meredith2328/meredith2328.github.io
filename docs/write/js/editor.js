@@ -12,6 +12,7 @@ import { preparePublishReview } from "./connectors/gh-pr.js";
 import {
   renderConnectorsSheet, renderExportConnectors, renderMoreSummary, prepareRemoteSheet,
 } from "./connectors/registry.js";
+import { refreshSitePreview, syncSitePreviewTheme, renderMathIn } from "./site-preview.js";
 
 const _edCoarse = window.matchMedia ? matchMedia("(pointer: coarse)") : { matches: false };
 let _derivedRaf = 0;
@@ -170,7 +171,7 @@ export function updateDerived() {
   const cat = catOf(cur);
   $("#doc-path").innerHTML = '<span class="p">posts/' + esc(cat) + "/<b>" + esc(slug) + "</b>.md</span>" +
     (srcOf(cur) ? '<span class="badge ink" title="从 pilog 载入，发布为修改">线上</span>' : "") +
-    (cur.draft ? '<span class="badge">DRAFT</span>' : "") + '<span class="go">信息 ›</span>';
+    (cur.draft ? '<span class="badge">DRAFT</span>' : "");
   $("#slug-hint").innerHTML = cur.slug ? "网址：<code>posts/" + esc(cat) + "/" + esc(slug) + ".html</code>"
     : "未填写时使用 <code>" + esc(slug) + "</code>。仅英文、数字和连字符最稳妥。";
   const mc = moreCount();
@@ -195,10 +196,21 @@ function metaHtml(d) {
 
 export function renderPreview() {
   const out = $("#pv-out");
+  const sitePane = $("#pv-site");
+  const pvView = $("#view-preview");
   const d = state.cur;
   if (!out || !d) return;
-  const title = d.title.trim() || firstHeading(d.body) || slugOf(d);
   const words = proseCount(d.body);
+  const isSite = state.prefs.pv === "site";
+  if (pvView) pvView.classList.toggle("is-site", isSite);
+  out.hidden = isSite;
+  if (sitePane) sitePane.hidden = !isSite;
+  if (isSite) {
+    $("#pv-stat").textContent = "";
+    refreshSitePreview();
+    return;
+  }
+  const title = d.title.trim() || firstHeading(d.body) || slugOf(d);
   $("#pv-stat").textContent = words + " 字 · " + d.body.split("\n").length + " 行";
   if (state.prefs.pv === "card") {
     const pre = d.preview.trim() || autoPreview(d.body);
@@ -225,6 +237,7 @@ export function renderPreview() {
     (d.hidden ? '<span class="badge">HIDDEN</span>' : "") + (d.highlight ? '<span class="badge hl">高亮</span>' : "") + "</div>" +
     '<h1 class="post-title' + (d.title.trim() ? "" : " is-empty") + '">' + esc(title) + "</h1>" +
     '<div class="post-meta">' + metaHtml(d) + '</div><div class="md">' + mdHtml + "</div></article>";
+  renderMathIn(out);
   $$("img[data-src]", out).forEach(function (im) {
     im.addEventListener("error", function () {
       const span = document.createElement("span");
@@ -436,6 +449,7 @@ export function syncThemeBtn() {
   if (btn) btn.setAttribute("aria-label", "外观：" + (dark ? "深色" : "浅色"));
   const meta = document.querySelector('meta[name="theme-color"]');
   if (meta) meta.content = dark ? "#17181a" : "#f7f7f7";
+  syncSitePreviewTheme();
 }
 
 function canShareFile() {
@@ -732,6 +746,11 @@ export function bindEditor() {
     i: function () { wrap("*", "*", "斜体"); },
     s: function () { wrap("~~", "~~", "删除"); },
     code: function () { wrap("`", "`", "code"); },
+    math: function () { wrap("$", "$", "x"); },
+    mathblock: function () {
+      const sel = body ? body.value.slice(body.selectionStart, body.selectionEnd) : "";
+      ensureBlock("$$\n" + sel + "\n$$", 3, sel.length);
+    },
     ul: function () { togglePrefix("ul"); },
     ol: function () { togglePrefix("ol"); },
     task: function () { togglePrefix("task"); },
@@ -780,7 +799,7 @@ export function bindEditor() {
   function swipeBlocked(t) {
     if (!t || !t.closest) return true;
     if (appEl && appEl.classList.contains("is-kb")) return true;
-    if (t.closest(".sheet, .scrim, .dock, .fmt, .affix")) return true;
+    if (t.closest(".sheet, .scrim, .dock, .fmt, .affix, .pv-site")) return true;
     if (t.closest("input, select, a, button")) return true;
     if (t.closest("textarea")) return t !== body;
     if (t.closest(".pk, .tbl, .fmt-scroll, pre, table, .diff-table-wrap")) return true;

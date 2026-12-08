@@ -701,8 +701,6 @@ export function setRemoteSource(src) {
   }
   if (src === "gh-pr") {
     $("#rm-out").innerHTML = "";
-    if (!$("#rm-in").value && state.cur && state.cur.src) $("#rm-in").value = state.cur.src.path;
-    $("#rm-adv").open = false;
     if (pk.hold) pkIdle();
     else pkStart();
   } else {

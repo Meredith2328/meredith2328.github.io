@@ -18,6 +18,9 @@ import {
   syncFlush, syncScheduleDraft, syncDropDraft, renderSyncControls, renderMoreSummary,
   normVaultPath, loadVaultPath, queueKeys, syncConfigured,
 } from "./connectors/registry.js";
+import {
+  registerSitePreviewHooks, bindSitePreview, openSitePreview, navigateSite, getSitePreviewState,
+} from "./site-preview.js";
 import { registerDraftHooks, bindDrafts, openDraft } from "./drafts.js";
 import {
   bindEditor, fillFields, updateDerived, scheduleDerived, renderPreview, renderExport, renderCats,
@@ -82,6 +85,15 @@ async function boot() {
     setView: setView,
     renderStageStatus: function () { syncStageUi(false); },
   });
+  registerSitePreviewHooks({
+    openDraft: openDraft,
+    setView: setView,
+    hideSheet: hideSheet,
+    syncPvSeg: function () {
+      store.set("prefs", state.prefs);
+      syncPvSeg();
+    },
+  });
   registerDraftHooks({
     fillFields: fillFields,
     hideSheet: hideSheet,
@@ -98,6 +110,14 @@ async function boot() {
   bindImageManager();
   bindPrHandlers();
   bindConnectors();
+  bindSitePreview();
+
+  const pickBtn = $("#btn-open-site-pick");
+  if (pickBtn) {
+    pickBtn.addEventListener("click", function () {
+      openSitePreview({ pickMode: true, rel: "index.html" });
+    });
+  }
 
   syncPointer();
   syncThemeBtn();
@@ -135,9 +155,15 @@ async function boot() {
     setTimeout(function () { syncFlush(); }, 400);
   }
 
-  if (/^https?:$/.test(location.protocol)) {
-    const brand = $("#brand");
+  const brand = $("#brand");
+  if (/^https?:$/.test(location.protocol) && !(window.Capacitor || (window.PilogPlatform && window.PilogPlatform.isNative))) {
     if (brand) { brand.href = "../"; brand.title = "返回博客"; }
+  } else if (brand) {
+    brand.title = "预览 Pilog 整站";
+    brand.addEventListener("click", function (e) {
+      e.preventDefault();
+      openSitePreview({ pickMode: false, rel: "index.html" });
+    });
   }
 
   const askPath = new URLSearchParams(location.search).get("path");
@@ -202,6 +228,11 @@ async function boot() {
     },
     showSheet: showSheet,
     sync: buildSyncApi(),
+    site: {
+      open: openSitePreview,
+      nav: navigateSite,
+      state: getSitePreviewState,
+    },
     images: {
       open: openImages,
       list: function () {

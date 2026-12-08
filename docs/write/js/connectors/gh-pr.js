@@ -653,13 +653,9 @@ export async function loadRemote(raw, opts) {
     _prHooks.showSheet("remote");
     pk.hold = false;
   }
-  const rmIn = $("#rm-in");
-  if (rmIn) rmIn.value = path || String(raw || "");
   remote.picked = !!opts.picked;
-  const adv = $("#rm-adv");
-  if (adv && !opts.picked) adv.open = true;
   if (!path) {
-    rmBox("err", "路径无效", "<p>只能编辑 <code>blogs/posts/</code> 下的 <code>.md</code> 文件，例如 <code>blogs/posts/toy/10pi.md</code>，也可以粘贴文章网址。</p>");
+    rmBox("err", "路径无效", "<p>只能编辑 <code>blogs/posts/</code> 下的 <code>.md</code> 文件。</p>");
     return { ok: false, reason: "invalid" };
   }
   remote.path = path;
@@ -942,10 +938,6 @@ export function bindPrHandlers() {
     }
   });
 
-  $("#btn-rm-load").addEventListener("click", function () { loadRemote($("#rm-in").value); });
-  $("#rm-in").addEventListener("keydown", function (e) {
-    if (e.key === "Enter" && !e.isComposing) { e.preventDefault(); loadRemote(this.value); }
-  });
   $("#rm-out").addEventListener("click", function (e) {
     const b = e.target.closest("[data-rm]");
     if (!b) return;

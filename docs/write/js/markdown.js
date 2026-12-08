@@ -35,13 +35,19 @@ export function imgPh(alt, src) {
     (alt || "图片") + "</span><code>" + src + "</code></span></span>";
 }
 
-function imgTag(alt, src, width) {
-  const local = isRemoteUrl(src) ? "" : _assetUrlResolver(src);
+function imgTag(alt, src, width, ctx) {
+  const raw = src.replace(/&amp;/g, "&");
+  const local = isRemoteUrl(raw) ? "" : _assetUrlResolver(raw);
   if (local) {
-    return '<img src="' + local + '" alt="' + alt + '" data-src="' + esc(src) + '" loading="lazy"' +
+    return '<img src="' + local + '" alt="' + alt + '" data-src="' + esc(raw) + '" loading="lazy"' +
       (width ? ' style="width:' + width + 'px"' : "") + ">";
   }
-  if (!isRemoteUrl(src.replace(/&amp;/g, "&"))) return imgPh(alt, src);
+  const siteImg = !isRemoteUrl(raw) && ctx && ctx.resolveImg ? ctx.resolveImg(raw) : "";
+  if (siteImg) {
+    return '<img src="' + safeHref(siteImg) + '" alt="' + alt + '" data-src="' + esc(raw) + '" loading="lazy"' +
+      (width ? ' style="width:' + width + 'px"' : "") + ">";
+  }
+  if (!isRemoteUrl(raw)) return imgPh(alt, src);
   return '<img src="' + safeHref(src) + '" alt="' + alt + '" data-src="' + src + '" loading="lazy"' +
     (width ? ' style="width:' + width + 'px"' : "") + ">";
 }
@@ -57,7 +63,8 @@ export function inline(src, ctx) {
   });
   s = s.replace(/\\([\\`*_{}\[\]()#+\-.!|~$<>])/g, function (m, c) { return put(esc(c)); });
   s = s.replace(/\$\$([^$]+?)\$\$|\$(?=\S)([^$\n]*?\S)\$(?!\d)/g, function (m, a, b) {
-    return put('<span class="math">' + esc(a || b) + "</span>");
+    const tex = a || b;
+    return put('<span class="math" data-tex="' + esc(tex) + '"' + (a ? ' data-display="1"' : "") + ">" + esc(tex) + "</span>");
   });
   s = s.replace(/<(https?:\/\/[^\s>]+)>/g, function (m, u) {
     return put('<a href="' + esc(u) + '" target="_blank" rel="noopener">' + esc(u) + "</a>");
@@ -65,18 +72,28 @@ export function inline(src, ctx) {
   s = esc(s);
   s = s.replace(/!\[\[([^\]|]+?)(?:\|([^\]]*))?\]\]/g, function (m, name, opt) {
     const w = /^\d+/.test(opt || "") ? parseInt(opt, 10) : 0;
-    const local = _assetUrlResolver(name);
+    const rawName = name.replace(/&amp;/g, "&");
+    const local = _assetUrlResolver(rawName);
     if (local) {
-      return put('<img src="' + local + '" alt="' + esc(name.replace(/^.*\//, "")) + '" data-src="' + esc(name) + '" loading="lazy"' +
+      return put('<img src="' + local + '" alt="' + esc(rawName.replace(/^.*\//, "")) + '" data-src="' + esc(rawName) + '" loading="lazy"' +
         (w ? ' style="width:' + w + 'px"' : "") + ">");
     }
-    return put(isRemoteUrl(name) ? imgTag(name, name, w) : imgPh(name.replace(/^.*\//, ""), name + (w ? " · " + w + "px" : "")));
+    const siteImg = !isRemoteUrl(rawName) && ctx && ctx.resolveImg ? ctx.resolveImg(rawName) : "";
+    if (siteImg) {
+      return put('<img src="' + safeHref(siteImg) + '" alt="' + esc(rawName.replace(/^.*\//, "")) + '" data-src="' + esc(rawName) + '" loading="lazy"' +
+        (w ? ' style="width:' + w + 'px"' : "") + ">");
+    }
+    return put(isRemoteUrl(rawName) ? imgTag(name, name, w, ctx) : imgPh(name.replace(/^.*\//, ""), name + (w ? " · " + w + "px" : "")));
   });
   s = s.replace(/!\[([^\]]*)\]\(\s*(?:&lt;)?([^)\s]+?)(?:&gt;)?(?:\s+&quot;[^)]*?&quot;)?\s*\)/g, function (m, alt, u) {
-    return put(imgTag(alt, u, 0));
+    return put(imgTag(alt, u, 0, ctx));
   });
   s = s.replace(/\[\[([^\]|]+?)(?:\|([^\]]*))?\]\]/g, function (m, target, alias) {
-    return put('<a class="wikilink" href="#" title="站内引用：' + target + '">') + (alias || target) + put("</a>");
+    const rawTarget = target.replace(/&amp;/g, "&");
+    const resolved = ctx && ctx.resolveWiki ? ctx.resolveWiki(rawTarget) : "";
+    const href = resolved ? safeHref(resolved) : "#";
+    const title = resolved ? target : "站内引用：" + target;
+    return put('<a class="wikilink" href="' + href + '" title="' + title + '">') + (alias || target) + put("</a>");
   });
   s = s.replace(/\[\^([^\]]+)\]/g, function (m, id) {
     if (!ctx || !ctx.defs[id]) return m;
@@ -255,7 +272,8 @@ function blocks(lines, ctx, tight) {
         while (i < n && lines[i].indexOf("$$") < 0) { tex.push(lines[i]); i++; }
         if (i < n) { tex.push(lines[i].slice(0, lines[i].indexOf("$$"))); i++; }
       }
-      out.push('<div class="math-block">' + esc(tex.join("\n").trim()) + "</div>");
+      const bodyTex = tex.join("\n").trim();
+      out.push('<div class="math-block" data-tex="' + esc(bodyTex) + '" data-display="1">' + esc(bodyTex) + "</div>");
       continue;
     }
     if ((m = line.match(MD_RE.heading))) {
@@ -334,9 +352,15 @@ function blocks(lines, ctx, tight) {
   return grouped.join("\n");
 }
 
-export function renderMarkdown(md) {
+export function renderMarkdown(md, opts) {
+  opts = opts || {};
   const lines = md.replace(/\r\n?/g, "\n").replace(/\t/g, "    ").split("\n");
-  const ctx = { defs: {}, order: [] };
+  const ctx = {
+    defs: {},
+    order: [],
+    resolveImg: opts.resolveImg || null,
+    resolveWiki: opts.resolveWiki || null,
+  };
   let inFence = false;
   lines.forEach(function (l, k) {
     if (/^ {0,3}(```|~~~)/.test(l)) inFence = !inFence;
@@ -350,7 +374,7 @@ export function renderMarkdown(md) {
   let html = blocks(lines, ctx, false);
   if (ctx.order.length) {
     html += '<div class="footnotes"><hr><ol>' + ctx.order.map(function (id, k) {
-      return '<li id="fn-' + (k + 1) + '">' + inline(ctx.defs[id], null) + "</li>";
+      return '<li id="fn-' + (k + 1) + '">' + inline(ctx.defs[id], ctx) + "</li>";
     }).join("") + "</ol></div>";
   }
   return html;

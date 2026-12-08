@@ -6,7 +6,7 @@
 <meta name="theme-color" content="#f7f7f7">
 <meta name="color-scheme" content="light dark">
 <meta name="mobile-web-app-capable" content="yes">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src * data: blob:; font-src 'self' data:; connect-src 'self' https://api.github.com https://meredith2328.github.io https: http://127.0.0.1:* http://localhost:*; form-action 'none'; base-uri 'none'; object-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://meredith2328.github.io; style-src 'self' 'unsafe-inline' https://meredith2328.github.io; img-src * data: blob:; font-src 'self' data: https://meredith2328.github.io; frame-src 'self' https://meredith2328.github.io; connect-src 'self' https://api.github.com https://meredith2328.github.io https: http://127.0.0.1:* http://localhost:*; form-action 'none'; base-uri 'none'; object-src 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="robots" content="noindex">
 <title>pilog · 手机写作</title>
@@ -166,10 +166,27 @@
         <div class="seg" id="pv-seg" role="group" aria-label="预览模式">
           <button type="button" data-v="post" aria-pressed="true">文章</button>
           <button type="button" data-v="card" aria-pressed="false">首页卡片</button>
+          <button type="button" data-v="site" aria-pressed="false">整站</button>
         </div>
         <small id="pv-stat"></small>
       </div>
       <div id="pv-out"></div>
+      <div class="pv-site" id="pv-site" hidden>
+        <div class="site-bar">
+          <button class="site-nav-btn" type="button" id="site-back" aria-label="返回上一页" disabled>←</button>
+          <button class="site-nav-btn" type="button" id="site-home">首页</button>
+          <button class="site-nav-btn" type="button" id="site-cur-btn">当前稿</button>
+          <span class="site-loc" id="site-loc">首页</span>
+          <button class="site-toggle" type="button" id="site-overlay-btn" aria-pressed="true">改动</button>
+          <button class="site-act" type="button" id="site-pull-btn" hidden>拉取编辑</button>
+        </div>
+        <div class="site-strip" id="site-strip" hidden></div>
+        <div class="site-stage" id="site-stage">
+          <iframe class="site-frame" id="site-frame" title="pilog 整站预览"></iframe>
+          <div class="site-loading" id="site-loading" hidden>加载站点中…</div>
+          <div class="site-err" id="site-err" hidden></div>
+        </div>
+      </div>
     </section>
   </main>
 
@@ -182,7 +199,9 @@
         <button class="fk" type="button" data-k="b" aria-label="加粗">B</button>
         <button class="fk" type="button" data-k="i" aria-label="斜体"><i>I</i></button>
         <button class="fk" type="button" data-k="s" aria-label="删除线"><s>S</s></button>
-        <button class="fk sep big" type="button" data-k="code" aria-label="行内代码">`</button>
+        <button class="fk big" type="button" data-k="code" aria-label="行内代码">`</button>
+        <button class="fk" type="button" data-k="math" aria-label="行内公式">$</button>
+        <button class="fk sep" type="button" data-k="mathblock" aria-label="公式块">$$</button>
         <button class="fk" type="button" data-k="ul" aria-label="无序列表">•</button>
         <button class="fk" type="button" data-k="ol" aria-label="有序列表">1.</button>
         <button class="fk" type="button" data-k="task" aria-label="任务">[ ]</button>
@@ -560,21 +579,16 @@
     </div>
 
     <div id="rm-blog-box">
+      <div class="rm-site-entry">
+        <button class="pbtn primary block" type="button" id="btn-open-site-pick">
+          <span>在 Pilog 整站中点选拉取</span><span class="badge hl">所见即所得</span>
+        </button>
+      </div>
       <div class="fld">
-        <div class="lbl"><span>选择文章 <small id="pk-src"></small></span><button class="pk-re" type="button" id="pk-re">刷新列表</button></div>
+        <div class="lbl"><span>仓库目录 <small id="pk-src"></small></span><button class="pk-re" type="button" id="pk-re">刷新列表</button></div>
         <div class="pk" id="pk"></div>
       </div>
       <div id="rm-out"></div>
-      <details class="more" id="rm-adv">
-        <summary>高级：粘贴路径或网址</summary>
-        <div class="in">
-          <label class="lbl" for="rm-in" style="margin-top:12px">文章路径 <small>blogs/posts/…/*.md 或文章网址</small></label>
-          <div class="row">
-            <input class="inp mono" id="rm-in" type="text" placeholder="blogs/posts/toy/10pi.md" autocomplete="off" autocapitalize="none" spellcheck="false" enterkeyhint="go">
-            <button class="pbtn primary" type="button" id="btn-rm-load">载入</button>
-          </div>
-        </div>
-      </details>
     </div>
   </div>
 </section>
