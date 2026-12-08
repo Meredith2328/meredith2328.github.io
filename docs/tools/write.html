@@ -6,7 +6,7 @@
 <meta name="theme-color" content="#f7f7f7">
 <meta name="color-scheme" content="light dark">
 <meta name="mobile-web-app-capable" content="yes">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src * data: blob:; font-src 'self' data:; connect-src 'self' https://api.github.com https://meredith2328.github.io; form-action 'none'; base-uri 'none'; object-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src * data: blob:; font-src 'self' data:; connect-src 'self' https://api.github.com https://meredith2328.github.io https: http://127.0.0.1:* http://localhost:*; form-action 'none'; base-uri 'none'; object-src 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="robots" content="noindex">
 <title>pilog · 手机写作</title>
@@ -72,7 +72,7 @@ button { cursor: pointer; touch-action: manipulation; }
   padding: calc(env(safe-area-inset-top) + 6px) max(12px, env(safe-area-inset-right)) 6px max(12px, env(safe-area-inset-left));
   border-bottom: 2px solid var(--ink); background: var(--paper); min-height: 58px;
 }
-.brand { display: flex; align-items: center; gap: 9px; min-width: 0; color: var(--ink); text-decoration: none; }
+.brand { flex: none; display: flex; align-items: center; gap: 9px; min-width: 0; color: var(--ink); text-decoration: none; }
 .brand .pix { width: 26px; height: 24px; }
 .brand-t {
   font: 700 12px/1 var(--mono); letter-spacing: .14em; background: var(--ink); color: var(--paper);
@@ -80,12 +80,13 @@ button { cursor: pointer; touch-action: manipulation; }
 }
 .save {
   margin-left: auto; display: flex; align-items: center; gap: 7px; min-width: 0;
-  font: 11px/1 var(--mono); color: var(--mute); white-space: nowrap; overflow: hidden;
+  font: 11px/1 var(--mono); color: var(--mute); white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
 }
 .save i { width: 8px; height: 8px; flex: none; background: var(--ok); }
 .save.is-dirty i { background: transparent; box-shadow: inset 0 0 0 2px var(--mute); }
 .save-c { color: var(--mute); }
-@media (max-width: 389px) { .save-c { display: none; } .brand-t { letter-spacing: .08em; } }
+@media (max-width: 480px) { .save-c { display: none; } .bar { gap: 6px; } }
+@media (max-width: 389px) { .brand-t { letter-spacing: .08em; } }
 .save.is-err { color: var(--danger); }
 .save.is-err i { background: var(--danger); }
 .sq {
@@ -336,7 +337,21 @@ details.more .in { padding: 4px 14px 16px; border-top: 1px solid var(--hairline)
 .md .callout-warning .callout-title { background: #f0b400; color: #3a3d40; }
 .md .callout-danger .callout-title, .md .callout-failure .callout-title,
 .md .callout-bug .callout-title, .md .callout-important .callout-title { background: #c5231d; }
-.md .callout-question .callout-title { background: #872fd4; }
+.md .callout-question .callout-title, .md .callout-debate .callout-title { background: #7c3aed; }
+.md .callout-position .callout-title { background: #0b6bcb; }
+.md .callout-verdict .callout-title { background: #15702f; }
+.md .callout-anchor .callout-title { background: #0b6bcb; }
+.md .compare-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 12px; margin: 0 0 1.2em; }
+.md .compare-grid .callout { margin: 0; }
+.post.is-book .md, .post.is-compare .md {
+  font-family: Georgia, "Noto Serif SC", "Source Han Serif SC", "Songti SC", "PingFang SC", serif;
+  line-height: 1.9;
+}
+.post.is-book .md blockquote, .post.is-compare .md blockquote {
+  border-left: 4px solid rgba(11, 107, 203, .45);
+  background: rgba(11, 107, 203, .06);
+  border-radius: 0 10px 10px 0;
+}
 .md hr { border: none; border-top: 4px double var(--hairline); margin: 2em 0; }
 .md img { display: block; max-width: 100%; height: auto; margin: 1.2em auto; border: 2px solid var(--ink); background: var(--panel); }
 .md .img-ph {
@@ -562,14 +577,23 @@ details.more .in { padding: 4px 14px 16px; border-top: 1px solid var(--hairline)
 .drow.is-target { box-shadow: inset 0 4px 0 var(--accent), 3px 3px 0 var(--shadow); }
 #draft-list.is-dragging { -webkit-user-select: none; user-select: none; }
 #btn-import { margin-top: 0; }
-.mrow {
+.mrow, .srow {
   display: flex; align-items: center; gap: 10px; width: 100%; min-height: 48px; padding: 0 2px;
   border: 0; border-bottom: 1px solid var(--hairline); background: none; text-align: left;
   font: 400 14px/1.3 var(--sans); color: var(--ink);
 }
-.mrow small { margin-left: auto; font: 10.5px/1 var(--mono); color: var(--mute); }
-.mrow .go { color: var(--mute); font-size: 15px; }
+.srow { border-top: 1px solid var(--hairline); border-bottom: 0; }
+.mrow small, .srow small { margin-left: auto; font: 10.5px/1 var(--mono); color: var(--mute); }
+.mrow .go, .srow .go { color: var(--mute); font-size: 15px; }
 .mrow:last-of-type { border-bottom: 0; }
+.sync-rlist { display: flex; flex-direction: column; gap: 6px; margin-top: 10px; max-height: 280px; overflow-y: auto; }
+.sync-ritem {
+  display: flex; align-items: center; gap: 8px; width: 100%; padding: 8px 10px;
+  border: 1.5px solid var(--hairline); background: var(--paper); text-align: left; color: var(--ink);
+}
+.sync-ritem:active, .sync-ritem:hover { border-color: var(--ink); }
+.sync-ritem .t { flex: 1; min-width: 0; font: 700 13px/1.35 var(--sans); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.sync-ritem small { flex: none; font: 10.5px/1 var(--mono); color: var(--mute); }
 .two { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
 .two.one { grid-template-columns: 1fr; }
 
@@ -720,6 +744,18 @@ html.is-vault [data-k="img"] { display: none; }
 .view.is-slide-l { animation: view-in-l .2s steps(4, end); }
 .view.is-slide-r { animation: view-in-r .2s steps(4, end); }
 
+.sync-pill {
+  display: inline-flex; align-items: center; gap: 5px; height: 30px; padding: 0 8px;
+  border: 1.5px solid var(--ink); background: var(--panel); color: var(--ink);
+  font: 700 10.5px/1 var(--mono); cursor: pointer; white-space: nowrap;
+}
+.sync-pill[hidden] { display: none; }
+.sync-pill i { width: 6px; height: 6px; background: var(--mute); flex: none; }
+.sync-pill.is-ok i { background: var(--ok); }
+.sync-pill.is-sync i { background: var(--accent); }
+.sync-pill.is-pending i { background: var(--highlight); }
+.sync-pill.is-err i { background: var(--danger); }
+
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; } }
 </style>
 </head>
@@ -731,6 +767,7 @@ html.is-vault [data-k="img"] { display: none; }
       <span class="brand-t">PILOG·WRITE</span>
     </a>
     <span class="save" id="save" role="status" aria-live="polite"><i></i><span id="save-t">就绪</span><span class="save-c" id="save-c"></span></span>
+    <button class="sync-pill" id="sync-pill" type="button" hidden aria-label="多端同步状态"><i></i><span id="sync-pill-t">未连</span></button>
     <button class="sq" id="btn-help" type="button" aria-label="使用说明">?</button>
     <button class="pbtn" id="btn-drafts" type="button" aria-label="稿件列表">稿件 <span class="n" id="draft-n">1</span></button>
   </header>
@@ -786,6 +823,15 @@ html.is-vault [data-k="img"] { display: none; }
           <span class="t"><b>草稿</b><small>勾选后写入 <code>draft: true</code>，这篇不会进入构建</small></span>
           <input class="sw" type="checkbox" data-f="draft">
         </label>
+        <div class="fld" style="margin-top:16px">
+          <div class="lbl">呈现视图 <small>同一份 Markdown 在网页与预览里的排版</small></div>
+          <div class="seg" id="view-seg" role="group" aria-label="view">
+            <button type="button" data-v="">自动</button>
+            <button type="button" data-v="blog">博客</button>
+            <button type="button" data-v="book">书籍</button>
+            <button type="button" data-v="compare">对比</button>
+          </div>
+        </div>
 
         <details class="more" id="more">
           <summary>更多字段 <small id="more-n"></small></summary>
@@ -907,6 +953,12 @@ html.is-vault [data-k="img"] { display: none; }
       </div>
     </div>
     <p class="hint" style="margin-top:16px">下载后把文件放进仓库的 <code id="ex-dir">blogs/posts/toy/</code>，提交推送即可发布。</p>
+
+    <div class="sub">多端同步（PINOTES / VAULT）</div>
+    <div class="tokrow" id="sync-ex-row"><i></i><span class="t" id="sync-ex-t">同步：未配置</span><button type="button" data-open="sync">设置</button></div>
+    <button class="pbtn primary block" type="button" id="btn-sync-now" style="margin-top:10px" disabled>
+      <span>立即同步当前文稿<br><small id="sync-now-sub">在设置中开启云端 Hub 或 GitHub 笔记库直连</small></span><span class="badge" id="sync-now-b">OFF</span>
+    </button>
 
     <div class="sub">发布到 GITHUB</div>
     <div class="tokrow" id="tok-row"><i></i><span class="t" id="tok-row-t">令牌：未设置</span><button type="button" data-open="token">令牌</button></div>
@@ -1060,6 +1112,7 @@ html.is-vault [data-k="img"] { display: none; }
     <button class="mrow" type="button" id="btn-theme">外观<small id="more-theme">浅色</small><span class="go">›</span></button>
     <div id="draft-app-slot"></div>
     <button class="mrow" type="button" data-open="help">使用说明<span class="go">›</span></button>
+    <button class="srow" type="button" id="more-sync" data-open="sync">多端同步<small id="more-sync-s">未配置</small><span class="go">›</span></button>
     <p class="hint">稿件只存在这台设备的浏览器里（localStorage）。换浏览器、清除网站数据或换打开方式都会看不到，重要内容记得导出。</p>
   </div>
 </section>
@@ -1117,6 +1170,73 @@ html.is-vault [data-k="img"] { display: none; }
   </div>
 </section>
 
+<section class="sheet" id="sheet-sync" role="dialog" aria-modal="true" aria-labelledby="sh-sync-t">
+  <div class="sheet-h"><span id="sh-sync-t">多端同步</span><small id="sync-sub">Obsidian · Web · App</small><button class="x" type="button" data-close aria-label="关闭">×</button></div>
+  <div class="sheet-b">
+    <div class="file">
+      <div class="file-path" id="sync-state">未开启多端同步</div>
+      <div class="file-stat" id="sync-where">所有编辑保存在本机；配置云端 Hub 或 GitHub 笔记库后可多端双向同步同一份 Markdown。</div>
+    </div>
+
+    <div class="sub">同步目标</div>
+    <div class="seg" id="sync-mode" role="group" aria-label="同步目标模式">
+      <button type="button" data-m="off" aria-pressed="true">关闭</button>
+      <button type="button" data-m="cloud" aria-pressed="false">云端 Hub</button>
+      <button type="button" data-m="github" aria-pressed="false">GitHub 笔记库</button>
+    </div>
+
+    <div id="sync-cloud-box" hidden>
+      <div class="fld" style="margin-top:14px">
+        <label class="lbl" for="sync-cloud-url">云端 Hub 根地址 <small>如 /notes 或云服务器路径</small></label>
+        <input class="inp mono" id="sync-cloud-url" type="url" autocomplete="off" autocapitalize="none" spellcheck="false" placeholder="/notes 或 https://…/notes">
+      </div>
+      <div class="fld">
+        <label class="lbl" for="sync-cloud-tok">Sync Bearer Token <small>云端写入凭证</small></label>
+        <input class="inp mono" id="sync-cloud-tok" type="password" autocomplete="off" autocapitalize="none" spellcheck="false" enterkeyhint="done" placeholder="留空表示保持已保存令牌">
+      </div>
+    </div>
+
+    <div id="sync-gh-box" hidden>
+      <div class="fld" style="margin-top:14px">
+        <label class="lbl" for="sync-gh-repo">GitHub 笔记库 <small>owner/repo</small></label>
+        <input class="inp mono" id="sync-gh-repo" type="text" autocomplete="off" autocapitalize="none" spellcheck="false" placeholder="owner/notes-vault">
+      </div>
+      <div class="two">
+        <div class="fld">
+          <label class="lbl" for="sync-gh-branch">目标分支</label>
+          <input class="inp mono" id="sync-gh-branch" type="text" autocomplete="off" autocapitalize="none" spellcheck="false" placeholder="main">
+        </div>
+        <div class="fld">
+          <label class="lbl" for="sync-gh-dir">根目录前缀 <small>可选</small></label>
+          <input class="inp mono" id="sync-gh-dir" type="text" autocomplete="off" autocapitalize="none" spellcheck="false" placeholder="留空为仓库根目录">
+        </div>
+      </div>
+      <p class="note">直连复用「GitHub 令牌」（<code>pilog.write.ghToken</code>），使用 Contents API 校验远端 <code>sha</code> 直接提交到目标分支，不新建 <code>write/…</code> 分支也不开 PR。</p>
+    </div>
+
+    <label class="sw-row">
+      <span class="t"><b>编辑保存后自动后台同步</b><small>防抖合并提交，离线或超时时保留待发队列并在恢复联网时自动续传。</small></span>
+      <input class="sw" type="checkbox" id="sync-auto" checked>
+    </label>
+    <label class="sw-row">
+      <span class="t"><b>在这台设备上记住同步令牌</b><small>关：仅本次会话保留；开：写入加密/本机存储。</small></span>
+      <input class="sw" type="checkbox" id="sync-remember" checked>
+    </label>
+
+    <div class="two" style="margin-top:16px">
+      <button class="pbtn primary block" type="button" id="btn-sync-save">保存并测试连接</button>
+      <button class="pbtn block" type="button" id="btn-sync-pull">拉取远端笔记列表</button>
+    </div>
+    <div class="two" style="margin-top:10px">
+      <button class="pbtn block" type="button" id="btn-sync-flush">立即同步待发队列</button>
+      <button class="pbtn danger block" type="button" id="btn-sync-clear">清除同步设置</button>
+    </div>
+
+    <div id="sync-msg"></div>
+    <div id="sync-remote-list" class="sync-rlist"></div>
+  </div>
+</section>
+
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
 <script>
@@ -1131,9 +1251,10 @@ html.is-vault [data-k="img"] { display: none; }
     "CS61A", "CSAPP", "CS336", "翻译", "bugfix", "实验"];
   var CALLOUTS = { note: "笔记", info: "信息", tip: "提示", important: "重要", success: "成功",
     question: "问题", warning: "警告", failure: "失败", danger: "危险", bug: "Bug", example: "例子",
-    quote: "引用", abstract: "摘要", todo: "待办" };
+    quote: "引用", abstract: "摘要", todo: "待办",
+    debate: "核心分歧", position: "立场", verdict: "综合裁决", anchor: "实战锚点" };
   var KNOWN_FM = ["title", "date", "tags", "preview", "preview_image", "feature", "pin",
-    "highlight", "hidden", "order", "chapters_per_page", "draft"];
+    "highlight", "hidden", "order", "chapters_per_page", "draft", "view"];
 
   var PIX = {
     dino: ["........########", ".......##.######", ".......#########", ".......#########",
@@ -1218,7 +1339,7 @@ html.is-vault [data-k="img"] { display: none; }
       filenameSuffix: forStoredDraft ? "" : newFilenameSuffix(),
       date: today(), time: nowHM(), sec: "", tags: [], preview: "", draft: false,
       previewImage: "", featureMode: "off", featurePath: "",
-      pin: false, highlight: false, hidden: false, order: "", chapters: "", extra: "", caret: 0, pub: null, src: null,
+      pin: false, highlight: false, hidden: false, order: "", chapters: "", view: "", extra: "", caret: 0, pub: null, src: null, vault: null,
       pinned: false, archived: false, sortRank: forStoredDraft ? null : -Date.now()
     };
   }
@@ -1239,6 +1360,7 @@ html.is-vault [data-k="img"] { display: none; }
     store.del("d." + id);
     index.ids = index.ids.filter(function (x) { return x !== id; });
     writeIndex();
+    if (typeof syncDropDraft === "function") syncDropDraft(id);
   }
 
   /* ================= state ================= */
@@ -1268,6 +1390,7 @@ html.is-vault [data-k="img"] { display: none; }
       dirty = false;
       setSave("ok", "已保存", cur.updated);
       $("#draft-n").textContent = index.ids.length;
+      if (typeof syncScheduleDraft === "function") syncScheduleDraft(cur);
       return true;
     } catch (e) {
       setSave("err", "存储失败");
@@ -1333,6 +1456,7 @@ html.is-vault [data-k="img"] { display: none; }
     if (String(d.order).trim() && isFinite(o)) L.push("order: " + o);
     var c = parseInt(d.chapters, 10);
     if (c > 0) L.push("chapters_per_page: " + c);
+    if (d.view && d.view !== "auto") L.push("view: " + yq(d.view));
     if (d.draft) L.push("draft: true");
     var extra = d.extra.replace(/\s+$/, "");
     if (extra) L = L.concat(extra.split("\n"));
@@ -1412,6 +1536,11 @@ html.is-vault [data-k="img"] { display: none; }
         case "pin": case "highlight": case "hidden": case "draft": d[en.key] = v === true; break;
         case "order": d.order = String(v); break;
         case "chapters_per_page": d.chapters = String(v); break;
+        case "view":
+          var vw = String(v).trim().toLowerCase();
+          if (vw === "blog" || vw === "book" || vw === "compare") d.view = vw;
+          else extra = extra.concat(en.raw);
+          break;
         default: extra = extra.concat(en.raw);
       }
     });
@@ -1537,15 +1666,28 @@ html.is-vault [data-k="img"] { display: none; }
       } else seg.lines.push(l);
     });
     segs.push(seg);
-    return segs.map(function (sg) {
+    var pieces = [], run = [];
+    function flushRun() {
+      if (!run.length) return;
+      if (run.length >= 2) pieces.push('<div class="compare-grid">' + run.join("\n") + "</div>");
+      else pieces.push(run[0]);
+      run = [];
+    }
+    segs.forEach(function (sg) {
       if (!sg.kind) {
-        if (!sg.lines.some(function (x) { return x.trim(); })) return "";
-        return "<blockquote>" + blocks(sg.lines, ctx, false) + "</blockquote>";
+        flushRun();
+        if (sg.lines.some(function (x) { return x.trim(); }))
+          pieces.push("<blockquote>" + blocks(sg.lines, ctx, false) + "</blockquote>");
+        return;
       }
       var title = sg.title.trim() ? inline(sg.title.trim(), ctx) : esc(CALLOUTS[sg.kind] || sg.kind);
-      return '<div class="callout callout-' + sg.kind + '"><div class="callout-title">' + title +
+      var html = '<div class="callout callout-' + sg.kind + '"><div class="callout-title">' + title +
         '</div><div class="callout-body">' + blocks(sg.lines, ctx, false) + "</div></div>";
-    }).join("\n");
+      if (sg.kind === "position") run.push(html);
+      else { flushRun(); pieces.push(html); }
+    });
+    flushRun();
+    return pieces.join("\n");
   }
 
   function listBlock(lines, i, ctx) {
@@ -1668,7 +1810,18 @@ html.is-vault [data-k="img"] { display: none; }
       if (setext) out.push("<h" + setext + ' id="' + esc(headingId(text)) + '">' + inline(text, ctx) + "</h" + setext + ">");
       else out.push(tight ? inline(text, ctx) : "<p>" + inline(text, ctx) + "</p>");
     }
-    return out.join("\n");
+    var grouped = [], pos = [];
+    function flushPos() {
+      if (!pos.length) return;
+      grouped.push(pos.length >= 2 ? '<div class="compare-grid">' + pos.join("\n") + "</div>" : pos[0]);
+      pos = [];
+    }
+    out.forEach(function (blk) {
+      if (blk.indexOf('<div class="callout callout-position">') === 0 && blk.indexOf('<div class="callout callout-', 35) < 0) pos.push(blk);
+      else { flushPos(); grouped.push(blk); }
+    });
+    flushPos();
+    return grouped.join("\n");
   }
 
   function renderMarkdown(md) {
@@ -1730,7 +1883,7 @@ html.is-vault [data-k="img"] { display: none; }
       if (el.type === "checkbox") el.checked = !!cur[k];
       else if (el.value !== String(cur[k] == null ? "" : cur[k])) el.value = cur[k] == null ? "" : cur[k];
     });
-    renderCats(); renderTags(); renderFeature();
+    renderCats(); renderTags(); renderFeature(); renderViewSeg();
     $("#more").open = moreCount() > 0;
     updateDerived();
   }
@@ -1856,6 +2009,25 @@ html.is-vault [data-k="img"] { display: none; }
     cur.featureMode = b.dataset.v; renderFeature(); touch();
     if (cur.featureMode === "path") $("#f-fpath").focus();
   });
+  function effectiveView(d) {
+    if (d && (d.view === "blog" || d.view === "book" || d.view === "compare")) return d.view;
+    var c = catOf(d || cur);
+    if (/^books(\/|$)/.test(c)) return "book";
+    if (/^curator(\/|$)/.test(c)) return "compare";
+    return "blog";
+  }
+  function renderViewSeg() {
+    var v = cur.view || "";
+    $$("#view-seg button").forEach(function (b) {
+      b.setAttribute("aria-pressed", String((b.dataset.v || "") === v));
+    });
+  }
+  $("#view-seg").addEventListener("click", function (e) {
+    var b = e.target.closest("button");
+    if (!b) return;
+    cur.view = (b.dataset.v === "auto" || !b.dataset.v) ? "" : b.dataset.v;
+    renderViewSeg(); touch();
+  });
   function moreCount() {
     return [cur.previewImage.trim(), cur.featureMode !== "off", cur.pin, cur.highlight, cur.hidden,
       String(cur.order).trim(), String(cur.chapters).trim(), cur.extra.trim()].filter(Boolean).length;
@@ -1915,7 +2087,8 @@ html.is-vault [data-k="img"] { display: none; }
     }
     var mdHtml = d.body.trim() ? renderMarkdown(d.body)
       : '<div class="empty-state">正文还是空的<br>去「写作」写点什么吧</div>';
-    out.innerHTML = '<article class="post"><div class="post-crumb"><span>posts / ' + esc(catOf(d)).replace(/\//g, " / ") +
+    var ev = effectiveView(d), postCls = "post" + (ev === "book" ? " is-book" : ev === "compare" ? " is-compare" : "");
+    out.innerHTML = '<article class="' + postCls + '"><div class="post-crumb"><span>posts / ' + esc(catOf(d)).replace(/\//g, " / ") +
       "</span>" + (d.draft ? '<span class="badge">DRAFT · 不进入构建</span>' : "") +
       (d.hidden ? '<span class="badge">HIDDEN</span>' : "") + (d.highlight ? '<span class="badge hl">高亮</span>' : "") + "</div>" +
       '<h1 class="post-title' + (d.title.trim() ? "" : " is-empty") + '">' + esc(title) + "</h1>" +
@@ -2324,6 +2497,7 @@ html.is-vault [data-k="img"] { display: none; }
       renderDrafts();
     }
     if (name === "more") syncMore();
+    if (name === "sync") renderSyncSheet();
     el.classList.add("is-open");
     $("#scrim").classList.add("is-on");
     if (!openSheet) history.pushState({ sheet: name }, "");
@@ -2395,6 +2569,7 @@ html.is-vault [data-k="img"] { display: none; }
     $("#btn-share").hidden = !share;
     $("#btn-share").parentNode.classList.toggle("one", !share);
     renderPublish();
+    if (typeof renderSyncControls === "function") renderSyncControls();
   }
   function fileName() { return slugOf(cur) + ".md"; }
   function markExported() { cur.exported = Date.now(); dirty = true; saveNow(); renderExport(); }
@@ -3837,10 +4012,12 @@ html.is-vault [data-k="img"] { display: none; }
     var el = $("#more-tok");
     if (el) el.textContent = !t ? "未设置" : bad ? "不可用" : "已设置";
     syncThemeBtn();
+    if (typeof renderSyncControls === "function") renderSyncControls();
   }
   function draftBadges(d, active) {
     return (active ? '<span class="badge ink">编辑中</span>' : "") +
       (d.src ? '<span class="badge">线上</span>' : "") +
+      (d.vault && d.vault.sha ? '<span class="badge">已同步</span>' : "") +
       (d.draft ? '<span class="badge">DRAFT</span>' : "") +
       (d.exported && d.exported >= d.updated ? '<span class="badge">已导出</span>' : "") +
       (d.pub && d.pub.number ? '<span class="badge">PR #' + esc(d.pub.number) + "</span>" : "");
@@ -4133,6 +4310,661 @@ html.is-vault [data-k="img"] { display: none; }
     syncThemeBtn();
   });
 
+  /* ================= multi-end vault sync ================= */
+  var SYNC_CFG_DEFAULT = { mode: "off", cloudUrl: "", ghRepo: "", ghBranch: "main", ghDir: "", auto: true };
+  var CLOUD_TOKEN_KEY = PFX + "cloudToken";
+  var cloudTok = {
+    get: function () {
+      try { return sessionStorage.getItem(CLOUD_TOKEN_KEY) || localStorage.getItem(CLOUD_TOKEN_KEY) || ""; } catch (e) { return ""; }
+    },
+    where: function () {
+      try {
+        if (sessionStorage.getItem(CLOUD_TOKEN_KEY)) return "session";
+        if (localStorage.getItem(CLOUD_TOKEN_KEY)) return "local";
+      } catch (e) { /* storage blocked */ }
+      return "";
+    },
+    set: function (v, remember) {
+      cloudTok.clear();
+      if (!v) return;
+      (remember ? localStorage : sessionStorage).setItem(CLOUD_TOKEN_KEY, v);
+    },
+    clear: function () {
+      try { sessionStorage.removeItem(CLOUD_TOKEN_KEY); } catch (e) { /* ignore */ }
+      try { localStorage.removeItem(CLOUD_TOKEN_KEY); } catch (e) { /* ignore */ }
+    }
+  };
+  function detectCloudBase() {
+    if (!/^https?:$/.test(location.protocol)) return "";
+    if (!/\/write\/?(?:index\.html)?$/.test(location.pathname)) return "";
+    var base = location.pathname.replace(/\/write\/?(?:index\.html)?$/, "");
+    return base && base !== "/tools" ? base : "";
+  }
+  function loadSyncCfg() {
+    var saved = store.get("syncCfg");
+    var cfg = Object.assign({}, SYNC_CFG_DEFAULT, saved || {});
+    if (!saved) {
+      var autoUrl = detectCloudBase();
+      if (autoUrl) cfg.cloudUrl = autoUrl;
+    }
+    return cfg;
+  }
+  var syncCfg = loadSyncCfg();
+  var syncQueue = store.get("syncQueue") || {};
+  var syncRT = {
+    busy: false, pending: false, timer: 0, backoffTimer: 0,
+    lastErr: "", lastOkAt: 0, conflict: null, conflictSaved: {},
+    remoteAssets: null, flushPromise: null
+  };
+
+  function saveSyncCfg() { store.set("syncCfg", syncCfg); }
+  function saveSyncQueue() { store.set("syncQueue", syncQueue); }
+  function queueKeys() { return Object.keys(syncQueue).filter(function (k) { return syncQueue[k] && syncQueue[k].id; }); }
+  function cleanVaultDir(s) {
+    return String(s || "").trim().replace(/\\/g, "/").replace(/^\/+|\/+$/g, "")
+      .split("/").filter(function (p) { return p && p !== "." && p !== ".."; }).join("/");
+  }
+  function resolveCloudBase(u) {
+    var raw = String(u == null ? syncCfg.cloudUrl : u).trim();
+    if (!raw) return "";
+    try {
+      return new URL(raw, location.href).toString().replace(/\/+$/, "");
+    } catch (e) {
+      return raw.replace(/\/+$/, "");
+    }
+  }
+  function syncConfigured(cfg) {
+    cfg = cfg || syncCfg;
+    if (!cfg || cfg.mode === "off") return false;
+    if (cfg.mode === "cloud") return !!resolveCloudBase(cfg.cloudUrl) && !!cloudTok.get();
+    if (cfg.mode === "github") return /^[A-Za-z0-9_.-]+\/[A-Za-z0-9_.-]+$/.test((cfg.ghRepo || "").trim()) && !!tok.get() && !tokBad;
+    return false;
+  }
+  function normVaultPath(raw) {
+    var s = String(raw || "").trim();
+    if (!s) return "";
+    try { s = decodeURIComponent(s); } catch (e) { /* keep */ }
+    var base = resolveCloudBase();
+    if (base) {
+      try {
+        var bp = new URL(base).pathname.replace(/^\/+|\/+$/g, "");
+        var clean = s.replace(/^[a-z]+:\/\/[^/]+/i, "").replace(/[?#].*$/, "").replace(/\\/g, "/").replace(/^\/+/, "");
+        if (bp && (clean.indexOf(bp + "/") === 0)) clean = clean.slice(bp.length + 1);
+        s = clean;
+      } catch (e) { /* keep */ }
+    }
+    s = s.replace(/^[a-z]+:\/\/[^/]+/i, "").replace(/[?#].*$/, "").replace(/\\/g, "/").replace(/^\/+/, "");
+    s = s.replace(/\.html$/i, ".md");
+    if (!/^(?:[^/]+\/)*[^/]+\.md$/i.test(s)) return "";
+    if (s.split("/").some(function (p) { return !p || p[0] === "."; })) return "";
+    return s;
+  }
+  function vaultPathOf(d) {
+    d = d || cur;
+    var cat = catOf(d), slug = slugOf(d);
+    var dir = syncCfg.mode === "github" ? cleanVaultDir(syncCfg.ghDir) : "";
+    if (d.vault && d.vault.path && d.vault.cat === cat && d.vault.slug === slug && (d.vault.dir || "") === dir) {
+      return d.vault.path;
+    }
+    var rel = (/^(books|curator|posts)(\/|$)/.test(cat) ? cat : "posts/" + cat) + "/" + slug + ".md";
+    return (dir ? dir + "/" : "") + rel;
+  }
+  function sha1Js(bytes) {
+    function rol(n, b) { return ((n << b) | (n >>> (32 - b))) >>> 0; }
+    var ml = bytes.length, withOne = ml + 1;
+    var paddedLen = Math.ceil((withOne + 8) / 64) * 64;
+    var m = new Uint8Array(paddedLen);
+    m.set(bytes, 0); m[ml] = 0x80;
+    var bitHi = Math.floor((ml * 8) / 4294967296), bitLo = (ml * 8) >>> 0;
+    m[paddedLen - 8] = (bitHi >>> 24) & 255; m[paddedLen - 7] = (bitHi >>> 16) & 255;
+    m[paddedLen - 6] = (bitHi >>> 8) & 255; m[paddedLen - 5] = bitHi & 255;
+    m[paddedLen - 4] = (bitLo >>> 24) & 255; m[paddedLen - 3] = (bitLo >>> 16) & 255;
+    m[paddedLen - 2] = (bitLo >>> 8) & 255; m[paddedLen - 1] = bitLo & 255;
+    var h0 = 0x67452301, h1 = 0xefcdab89, h2 = 0x98badcfe, h3 = 0x10325476, h4 = 0xc3d2e1f0;
+    var w = new Uint32Array(80);
+    for (var i = 0; i < paddedLen; i += 64) {
+      for (var t = 0; t < 16; t++) {
+        w[t] = ((m[i + t * 4] << 24) | (m[i + t * 4 + 1] << 16) | (m[i + t * 4 + 2] << 8) | m[i + t * 4 + 3]) >>> 0;
+      }
+      for (t = 16; t < 80; t++) w[t] = rol(w[t - 3] ^ w[t - 8] ^ w[t - 14] ^ w[t - 16], 1);
+      var a = h0, b = h1, c = h2, d = h3, e = h4;
+      for (t = 0; t < 80; t++) {
+        var f, k;
+        if (t < 20) { f = (b & c) | ((~b) & d); k = 0x5a827999; }
+        else if (t < 40) { f = b ^ c ^ d; k = 0x6ed9eba1; }
+        else if (t < 60) { f = (b & c) | (b & d) | (c & d); k = 0x8f1bbcdc; }
+        else { f = b ^ c ^ d; k = 0xca62c1d6; }
+        var temp = (rol(a, 5) + f + e + k + w[t]) >>> 0;
+        e = d; d = c; c = rol(b, 30); b = a; a = temp;
+      }
+      h0 = (h0 + a) >>> 0; h1 = (h1 + b) >>> 0; h2 = (h2 + c) >>> 0; h3 = (h3 + d) >>> 0; h4 = (h4 + e) >>> 0;
+    }
+    return [h0, h1, h2, h3, h4].map(function (x) { return ("00000000" + x.toString(16)).slice(-8); }).join("");
+  }
+  async function gitBlobSha1(textOrBytes) {
+    var bodyBytes = typeof textOrBytes === "string" ? new TextEncoder().encode(textOrBytes) : new Uint8Array(textOrBytes);
+    var headBytes = new TextEncoder().encode("blob " + bodyBytes.length + "\0");
+    var full = new Uint8Array(headBytes.length + bodyBytes.length);
+    full.set(headBytes, 0); full.set(bodyBytes, headBytes.length);
+    if (window.crypto && crypto.subtle && crypto.subtle.digest) {
+      try {
+        var buf = await crypto.subtle.digest("SHA-1", full);
+        return Array.prototype.map.call(new Uint8Array(buf), function (x) { return ("00" + x.toString(16)).slice(-2); }).join("");
+      } catch (e) { /* fallback */ }
+    }
+    return sha1Js(full);
+  }
+  function conflictCopyPath(targetPath, localSha) {
+    var prefix = syncCfg.mode === "github" ? cleanVaultDir(syncCfg.ghDir) : "";
+    var rel = prefix && targetPath.indexOf(prefix + "/") === 0 ? targetPath.slice(prefix.length + 1) : targetPath;
+    var stem = cleanSlug(rel.replace(/\.md$/i, "").split("/").pop()) || "note";
+    var outRel = "conflicts/" + stem + "--conflict-" + String(localSha).slice(0, 7) + ".md";
+    return (prefix ? prefix + "/" : "") + outRel;
+  }
+  function cloudReq(method, endpoint, data, anon) {
+    var base = resolveCloudBase();
+    if (!base) return Promise.reject(new GhError(-1, "未填写云端 Hub 地址"));
+    var token = anon ? "" : cloudTok.get();
+    if (!token && !anon) return Promise.reject(new GhError(-1, "未设置 Sync Token"));
+    if (navigator.onLine === false) return Promise.reject(new GhError(0, "offline"));
+    var headers = {};
+    if (token) headers.Authorization = "Bearer " + token;
+    if (data !== undefined && data !== null) headers["Content-Type"] = "application/json";
+    var ac = typeof AbortController === "function" ? new AbortController() : null;
+    var timer = ac ? setTimeout(function () { ac.abort(); }, 12000) : 0;
+    var targetUrl = base + endpoint;
+    return window.fetch(targetUrl, {
+      method: method, headers: headers, body: data != null ? JSON.stringify(data) : undefined,
+      mode: "cors", credentials: "omit", referrerPolicy: "no-referrer", cache: "no-store",
+      signal: ac ? ac.signal : undefined
+    }).then(function (r) {
+      clearTimeout(timer);
+      return r.text().then(function (t) {
+        var j = null;
+        try { j = t ? JSON.parse(t) : null; } catch (e) { j = null; }
+        if (!r.ok) throw new GhError(r.status, (j && (j.error || j.message)) || r.statusText, j);
+        return j;
+      });
+    }, function (err) {
+      clearTimeout(timer);
+      if (err instanceof GhError) throw err;
+      throw new GhError(0, (err && err.name === "AbortError") ? "timeout" : "network");
+    });
+  }
+  function vaultGhReq(method, subpath, data, anon) {
+    var repo = (syncCfg.ghRepo || "").trim();
+    if (!/^[A-Za-z0-9_.-]+\/[A-Za-z0-9_.-]+$/.test(repo)) return Promise.reject(new GhError(-1, "仓库格式应为 owner/repo"));
+    return ghReq(method, "/repos/" + repo + subpath, data, anon);
+  }
+  function vaultGhMaybe(subpath) {
+    return vaultGhReq("GET", subpath, null).catch(function (e) { if (e.status === 404) return null; throw e; });
+  }
+  function persistVaultMetaQuiet(draftId, updater) {
+    var target = cur && cur.id === draftId ? cur : loadDraft(draftId);
+    if (!target) return null;
+    updater(target);
+    try { store.set("d." + target.id, target); } catch (e) { /* ignore */ }
+    return target;
+  }
+  function renderSyncControls() {
+    var ready = syncConfigured(), qn = queueKeys().length;
+    var hasErr = !!(syncRT.conflict || syncRT.lastErr);
+    var pill = $("#sync-pill");
+    if (pill) {
+      pill.hidden = syncCfg.mode === "off" && !qn && !hasErr;
+      pill.classList.remove("is-ok", "is-sync", "is-pending", "is-err");
+      if (syncRT.busy) { pill.classList.add("is-sync"); pill.innerHTML = "<i></i>同步中…"; }
+      else if (syncRT.conflict) { pill.classList.add("is-err"); pill.innerHTML = "<i></i>同步冲突"; }
+      else if (syncRT.lastErr && qn) { pill.classList.add("is-err"); pill.innerHTML = "<i></i>重试 " + qn; }
+      else if (qn) { pill.classList.add("is-pending"); pill.innerHTML = "<i></i>待同步 " + qn; }
+      else if (ready && syncRT.lastErr) { pill.classList.add("is-err"); pill.innerHTML = "<i></i>同步异常"; }
+      else if (ready) { pill.classList.add("is-ok"); pill.innerHTML = "<i></i>已同步"; }
+      else { pill.innerHTML = "<i></i>同步"; }
+    }
+    var ms = $("#more-sync-s");
+    if (ms) {
+      ms.textContent = syncCfg.mode === "off" ? "未配置"
+        : syncRT.conflict ? "有冲突"
+        : qn ? "待发 " + qn
+        : ready ? (syncCfg.mode === "cloud" ? "云端 Hub" : "GitHub 库")
+        : "缺凭证";
+    }
+    var exRow = $("#sync-ex-row"), exBtn = $("#btn-sync-now");
+    if (exRow && exBtn) {
+      exRow.classList.toggle("is-set", ready && !hasErr);
+      exRow.classList.toggle("is-bad", hasErr);
+      $("#sync-ex-t").innerHTML = syncCfg.mode === "off"
+        ? "同步：<b>未启用</b>"
+        : (syncCfg.mode === "cloud" ? "云端 Hub：<b>" + esc(syncCfg.cloudUrl || "/") + "</b>" : "GitHub：<b>" + esc(syncCfg.ghRepo || "未填") + "</b>") +
+          (ready ? "" : " · 未就绪") + (qn ? " · 待同步 " + qn : "");
+      exBtn.disabled = !ready || syncRT.busy;
+      $("#sync-now-sub").textContent = cur ? "目标路径：" + vaultPathOf(cur) : "在设置中开启云端 Hub 或 GitHub 笔记库直连";
+      $("#sync-now-b").textContent = syncRT.busy ? "…" : !ready ? "OFF" : "SYNC";
+    }
+  }
+  function renderSyncMsg(kind, html) {
+    var box = $("#sync-msg");
+    if (!box) return;
+    box.innerHTML = html ? '<p class="note' + (kind === "ok" ? " ok" : kind === "bad" ? " bad" : "") + '">' + html + "</p>" : "";
+  }
+  function renderSyncConflictMsg(cf) {
+    if (!cf) return;
+    renderSyncMsg("bad", "检测到远端并发修改（<code>" + esc(cf.path) + "</code>）：为防覆盖双方内容，本机稿件已保存冲突副本 <code>" +
+      esc(cf.savedAs) + '</code>。<br><button type="button" id="btn-sync-use-remote" style="margin-top:6px;margin-right:8px;padding:4px 8px;border:1.5px solid var(--ink);background:var(--paper);font:700 11px var(--mono)">用远端刷新当前</button>' +
+      '<button type="button" id="btn-sync-force-push" style="margin-top:6px;padding:4px 8px;border:1.5px solid var(--ink);background:var(--accent);color:#fff;font:700 11px var(--mono)">用本机覆盖远端</button>');
+  }
+  function renderSyncSheet() {
+    $$("#sync-mode button").forEach(function (b) { b.setAttribute("aria-pressed", String(b.dataset.m === syncCfg.mode)); });
+    $("#sync-cloud-box").hidden = syncCfg.mode !== "cloud";
+    $("#sync-gh-box").hidden = syncCfg.mode !== "github";
+    $("#sync-cloud-url").value = syncCfg.cloudUrl || "";
+    $("#sync-cloud-tok").value = "";
+    $("#sync-cloud-tok").placeholder = cloudTok.get() ? "已保存（" + maskToken(cloudTok.get()) + "），留空保持不变" : "粘贴 PINOTES_SYNC_TOKEN";
+    $("#sync-gh-repo").value = syncCfg.ghRepo || "";
+    $("#sync-gh-branch").value = syncCfg.ghBranch || "main";
+    $("#sync-gh-dir").value = syncCfg.ghDir || "";
+    $("#sync-auto").checked = syncCfg.auto !== false;
+    var rem = syncCfg.mode === "cloud" ? cloudTok.where() !== "session" : tok.where() !== "session";
+    $("#sync-remember").checked = rem;
+    var st = $("#sync-state"), sw = $("#sync-where"), qn = queueKeys().length;
+    if (syncCfg.mode === "off") {
+      st.textContent = "未开启多端同步";
+      sw.textContent = "选择「云端 Hub」或「GitHub 笔记库」可与电脑 Obsidian、网页视图双向同步。";
+    } else if (syncCfg.mode === "cloud") {
+      st.textContent = syncConfigured() ? "云端 Hub · 已连接准备就绪" : "云端 Hub · 等待完整配置";
+      sw.textContent = "目标：" + (syncCfg.cloudUrl || "(未填)") + (qn ? " · 队列待传 " + qn + " 篇" : "") + (syncRT.lastOkAt ? " · 上次 " + relTime(syncRT.lastOkAt) : "");
+    } else {
+      st.textContent = syncConfigured() ? "GitHub 笔记库 · 直连就绪" : "GitHub 笔记库 · 请检查仓库或令牌";
+      sw.textContent = (syncCfg.ghRepo || "(未填仓库)") + "@" + (syncCfg.ghBranch || "main") + (qn ? " · 队列待传 " + qn + " 篇" : "");
+    }
+    if (syncRT.conflict) renderSyncConflictMsg(syncRT.conflict);
+    else if (syncRT.lastErr) renderSyncMsg("bad", esc(syncRT.lastErr));
+    renderSyncControls();
+  }
+  function readSyncSheetInputs() {
+    var activeBtn = $("#sync-mode button[aria-pressed='true']");
+    var mode = activeBtn ? activeBtn.dataset.m : syncCfg.mode;
+    syncCfg.mode = mode === "cloud" || mode === "github" ? mode : "off";
+    syncCfg.cloudUrl = $("#sync-cloud-url").value.trim().replace(/\/+$/, "");
+    syncCfg.ghRepo = $("#sync-gh-repo").value.trim();
+    syncCfg.ghBranch = $("#sync-gh-branch").value.trim() || "main";
+    syncCfg.ghDir = cleanVaultDir($("#sync-gh-dir").value);
+    syncCfg.auto = $("#sync-auto").checked;
+    var typedTok = $("#sync-cloud-tok").value.trim();
+    if (typedTok) cloudTok.set(typedTok, $("#sync-remember").checked);
+    else if (cloudTok.get()) cloudTok.set(cloudTok.get(), $("#sync-remember").checked);
+    saveSyncCfg();
+  }
+  async function syncUploadAssets(d, cfg) {
+    var pics = assetsForDraft(d);
+    if (!pics.length) return;
+    if (cfg.mode === "cloud") {
+      if (!syncRT.remoteAssets) {
+        try {
+          var tr = await cloudReq("GET", "/api/v1/tree");
+          var map = {};
+          ((tr && tr.files) || []).forEach(function (f) { if (f.kind === "asset") map[f.path] = f.sha; });
+          syncRT.remoteAssets = map;
+        } catch (e) { syncRT.remoteAssets = {}; }
+      }
+      for (var i = 0; i < pics.length; i++) {
+        var r = pics[i], ap = "assets/" + r.name;
+        var ab = new Uint8Array(await r.blob.arrayBuffer());
+        var asha = await gitBlobSha1(ab);
+        if (syncRT.remoteAssets[ap] === asha) continue;
+        await cloudReq("PUT", "/api/v1/asset", { path: ap, content_b64: await blobB64(r.blob) });
+        syncRT.remoteAssets[ap] = asha;
+      }
+      return;
+    }
+    var branch = cfg.ghBranch || "main", prefix = cleanVaultDir(cfg.ghDir);
+    for (var j = 0; j < pics.length; j++) {
+      var rp = pics[j], path = (prefix ? prefix + "/" : "") + "assets/" + rp.name;
+      var bytes = new Uint8Array(await rp.blob.arrayBuffer()), gsha = await gitBlobSha1(bytes);
+      var ex = await vaultGhMaybe("/contents/" + encPath(path) + "?ref=" + encodeURIComponent(branch));
+      if (ex && ex.sha === gsha) continue;
+      await vaultGhReq("PUT", "/contents/" + encPath(path), {
+        message: "asset: " + rp.name, content: await blobB64(rp.blob), branch: branch, sha: ex ? ex.sha : undefined
+      });
+    }
+  }
+  async function syncOneEntry(entry, opts) {
+    opts = opts || {};
+    var cfg = Object.assign({}, syncCfg);
+    if (!syncConfigured(cfg)) return { ok: false, reason: "unconfigured" };
+    var d = cur && cur.id === entry.id ? cur : loadDraft(entry.id);
+    if (!d || isBlank(d)) { delete syncQueue[entry.id]; saveSyncQueue(); return { ok: true, skipped: "blank" }; }
+    var targetPath = vaultPathOf(d), snapCat = catOf(d), snapSlug = slugOf(d), curDir = cfg.mode === "github" ? cleanVaultDir(cfg.ghDir) : "";
+    var content = buildFile(d);
+    var localSha = await gitBlobSha1(content);
+    var hasSameTarget = d.vault && d.vault.path === targetPath && d.vault.mode === cfg.mode;
+    if (!opts.forceOverwrite && hasSameTarget && d.vault.sha === localSha && !entry.prevPath) {
+      delete syncQueue[entry.id]; saveSyncQueue();
+      return { ok: true, unchanged: true, sha: localSha, path: targetPath };
+    }
+    await syncUploadAssets(d, cfg);
+    var baseSha = opts.forceOverwrite && d.vault && d.vault.conflict ? d.vault.conflict.remoteSha : (hasSameTarget && d.vault.sha ? d.vault.sha : "");
+    var remoteSha = localSha;
+
+    if (cfg.mode === "cloud") {
+      try {
+        var res = await cloudReq("PUT", "/api/v1/file", { path: targetPath, content: content, base_sha: baseSha || undefined });
+        remoteSha = (res && res.sha) || localSha;
+      } catch (e) {
+        if (e && e.status === 409) {
+          var cd = e.data || {}, cPath = conflictCopyPath(targetPath, localSha);
+          var savedAs = cPath;
+          if (!(d.vault && d.vault.conflict && d.vault.conflict.localSha === localSha) && !syncRT.conflictSaved[cPath]) {
+            try {
+              var copyRes = await cloudReq("PUT", "/api/v1/file", { path: targetPath, content: content, base_sha: baseSha || cd.current_sha, save_conflict_copy: true });
+              savedAs = (copyRes && copyRes.conflict_saved_as) || cPath;
+            } catch (e2) {
+              if (!e2 || e2.status !== 409) throw e2;
+              await cloudReq("PUT", "/api/v1/file", { path: cPath, content: content });
+            }
+            syncRT.conflictSaved[savedAs] = 1;
+          }
+          var cf = { path: targetPath, savedAs: savedAs, remoteSha: cd.current_sha || "", remoteContent: cd.current_content || "", localSha: localSha };
+          syncRT.conflict = cf;
+          syncRT.lastErr = "检测到同步冲突，已保存副本 " + savedAs;
+          persistVaultMetaQuiet(entry.id, function (live) {
+            live.vault = { path: targetPath, sha: cf.remoteSha || baseSha, cat: snapCat, slug: snapSlug, mode: "cloud", dir: "", syncedAt: Date.now(), conflict: cf };
+          });
+          delete syncQueue[entry.id]; saveSyncQueue();
+          return { ok: false, reason: "conflict", conflict: cf };
+        }
+        throw e;
+      }
+      if (entry.prevPath && entry.prevPath !== targetPath) {
+        await cloudReq("DELETE", "/api/v1/file?path=" + encodeURIComponent(entry.prevPath) + (entry.prevSha ? "&base_sha=" + encodeURIComponent(entry.prevSha) : "")).catch(function () {});
+      }
+    } else {
+      var branch = cfg.ghBranch || "main", refQ = "?ref=" + encodeURIComponent(branch);
+      var ex = await vaultGhMaybe("/contents/" + encPath(targetPath) + refQ);
+      if (ex && ex.sha === localSha) {
+        remoteSha = ex.sha;
+      } else if (!opts.forceOverwrite && ex && ex.sha !== baseSha) {
+        var gcPath = conflictCopyPath(targetPath, localSha);
+        if (!(d.vault && d.vault.conflict && d.vault.conflict.localSha === localSha) && !syncRT.conflictSaved[gcPath]) {
+          var exCopy = await vaultGhMaybe("/contents/" + encPath(gcPath) + refQ);
+          if (!exCopy) {
+            await vaultGhReq("PUT", "/contents/" + encPath(gcPath), {
+              message: "sync: conflict copy " + targetPath, content: b64utf8(content), branch: branch
+            });
+          }
+          syncRT.conflictSaved[gcPath] = 1;
+        }
+        var gcf = {
+          path: targetPath, savedAs: gcPath, remoteSha: ex.sha,
+          remoteContent: ex.content ? unb64utf8(ex.content) : "", localSha: localSha
+        };
+        syncRT.conflict = gcf;
+        syncRT.lastErr = "检测到远端并发修改，已保留副本 " + gcPath;
+        persistVaultMetaQuiet(entry.id, function (live) {
+          live.vault = { path: targetPath, sha: ex.sha, cat: snapCat, slug: snapSlug, mode: "github", dir: curDir, syncedAt: Date.now(), conflict: gcf };
+        });
+        delete syncQueue[entry.id]; saveSyncQueue();
+        return { ok: false, reason: "conflict", conflict: gcf };
+      } else {
+        var putRes = await vaultGhReq("PUT", "/contents/" + encPath(targetPath), {
+          message: "sync: " + targetPath, content: b64utf8(content), branch: branch, sha: ex ? ex.sha : undefined
+        });
+        remoteSha = (putRes && putRes.content && putRes.content.sha) || localSha;
+      }
+      if (entry.prevPath && entry.prevPath !== targetPath) {
+        var oldEx = await vaultGhMaybe("/contents/" + encPath(entry.prevPath) + refQ);
+        if (oldEx && oldEx.sha) {
+          await vaultGhReq("DELETE", "/contents/" + encPath(entry.prevPath), {
+            message: "sync: move cleanup " + entry.prevPath, sha: oldEx.sha, branch: branch
+          }).catch(function () {});
+        }
+      }
+    }
+
+    syncRT.conflict = null;
+    syncRT.lastErr = "";
+    syncRT.lastOkAt = Date.now();
+    var movedInFlight = false;
+    persistVaultMetaQuiet(entry.id, function (live) {
+      movedInFlight = buildFile(live) !== content || vaultPathOf(live) !== targetPath;
+      live.vault = { path: targetPath, sha: remoteSha, cat: snapCat, slug: snapSlug, mode: cfg.mode, dir: curDir, syncedAt: Date.now(), conflict: null };
+    });
+    if (!movedInFlight) delete syncQueue[entry.id];
+    else { syncQueue[entry.id].prevPath = ""; syncQueue[entry.id].prevSha = ""; syncQueue[entry.id].tries = 0; syncQueue[entry.id].nextAt = 0; }
+    saveSyncQueue();
+    return { ok: true, path: targetPath, sha: remoteSha };
+  }
+  function scheduleBackoff() {
+    clearTimeout(syncRT.backoffTimer);
+    var soonest = Infinity;
+    queueKeys().forEach(function (k) { var n = syncQueue[k].nextAt || 0; if (n < soonest) soonest = n; });
+    if (!isFinite(soonest)) return;
+    syncRT.backoffTimer = setTimeout(function () { syncFlush(); }, Math.max(500, soonest - Date.now()));
+  }
+  async function syncFlush(opts) {
+    opts = opts || {};
+    if (!syncConfigured()) { renderSyncControls(); return { ok: false, reason: "unconfigured" }; }
+    if (syncRT.busy) { syncRT.pending = true; return syncRT.flushPromise; }
+    syncRT.busy = true; syncRT.pending = false; renderSyncControls();
+    var results = [];
+    syncRT.flushPromise = (async function () {
+      try {
+        var ids = queueKeys(), now = Date.now();
+        for (var i = 0; i < ids.length; i++) {
+          var ent = syncQueue[ids[i]];
+          if (!ent) continue;
+          if (!opts.force && ent.nextAt && ent.nextAt > now) continue;
+          try {
+            results.push(await syncOneEntry(ent, opts));
+          } catch (e) {
+            var st = (e && e.status) || 0;
+            if (st === 401 || st === 403 || st === 404) {
+              syncRT.lastErr = "同步鉴权或目标不可用（HTTP " + st + "）：" + (e.message || "");
+              break;
+            }
+            ent.tries = (ent.tries || 0) + 1;
+            var wait = Math.min(60000, 1500 * Math.pow(2, Math.min(ent.tries - 1, 6)));
+            ent.nextAt = Date.now() + wait;
+            syncRT.lastErr = st ? "同步失败（HTTP " + st + "），稍后自动重试" : "网络不可用，已存入离线待发队列";
+            saveSyncQueue();
+            scheduleBackoff();
+          }
+        }
+        return { ok: !syncRT.lastErr && !syncRT.conflict, results: results };
+      } finally {
+        syncRT.busy = false;
+        syncRT.flushPromise = null;
+        renderSyncControls();
+        if ($("#sheet-sync").classList.contains("is-open")) renderSyncSheet();
+        if (syncRT.pending && navigator.onLine !== false) setTimeout(function () { syncFlush(); }, 80);
+      }
+    })();
+    return syncRT.flushPromise;
+  }
+  function syncEnqueue(d, opts) {
+    opts = opts || {};
+    if (!d || isBlank(d) || document.documentElement.classList.contains("is-vault")) return false;
+    if (!syncConfigured()) return false;
+    var target = vaultPathOf(d);
+    var prev = syncQueue[d.id] || {};
+    var movedPath = prev.prevPath || (d.vault && d.vault.path && d.vault.path !== target ? d.vault.path : "");
+    var movedSha = prev.prevSha || (movedPath && d.vault ? d.vault.sha : "");
+    syncQueue[d.id] = { id: d.id, tries: 0, nextAt: 0, queuedAt: Date.now(), prevPath: movedPath, prevSha: movedSha };
+    saveSyncQueue();
+    renderSyncControls();
+    clearTimeout(syncRT.timer);
+    if (opts.immediate) syncFlush({ force: true, forceOverwrite: !!opts.forceOverwrite });
+    else syncRT.timer = setTimeout(function () { syncFlush(); }, 1200);
+    return true;
+  }
+  function syncScheduleDraft(d) {
+    if (!syncConfigured() || syncCfg.auto === false) { renderSyncControls(); return; }
+    syncEnqueue(d, { immediate: false });
+  }
+  function syncDropDraft(id) {
+    if (syncQueue[id]) { delete syncQueue[id]; saveSyncQueue(); renderSyncControls(); }
+  }
+  function fromVaultRemote(text, relPath, sha) {
+    text = String(text || "").replace(/^\uFEFF/, "").replace(/\r\n?/g, "\n");
+    var cleanRel = normVaultPath(relPath) || relPath;
+    var parts = cleanRel.split("/"), name = parts.pop();
+    var d = parseFile(text, name);
+    var prefix = syncCfg.mode === "github" ? cleanVaultDir(syncCfg.ghDir) : "";
+    var dir = parts.join("/");
+    if (prefix && (dir === prefix || dir.indexOf(prefix + "/") === 0)) dir = dir.slice(prefix.length).replace(/^\/+/, "");
+    d.category = dir ? dir.replace(/^posts\//, "") : "toy";
+    if (name === "nav.md" && !d.title) d.title = "导航索引";
+    d.vault = { path: cleanRel, sha: sha, cat: catOf(d), slug: slugOf(d), mode: syncCfg.mode === "off" ? "cloud" : syncCfg.mode, dir: prefix, syncedAt: Date.now(), conflict: null };
+    return d;
+  }
+  async function loadVaultPath(rawPath) {
+    var path = normVaultPath(rawPath);
+    if (!path) return { ok: false, reason: "invalid" };
+    try {
+      var got, content, sha;
+      if (syncCfg.mode === "cloud" || (!syncConfigured() && resolveCloudBase())) {
+        got = await cloudReq("GET", "/api/v1/file?path=" + encodeURIComponent(path), null, !cloudTok.get());
+        content = got && got.content || ""; sha = got && got.sha || "";
+      } else {
+        var branch = syncCfg.ghBranch || "main";
+        got = await vaultGhReq("GET", "/contents/" + encPath(path) + "?ref=" + encodeURIComponent(branch));
+        content = unb64utf8(got.content || ""); sha = got.sha || "";
+      }
+      var list = allDrafts();
+      if (cur && list.every(function (x) { return x.id !== cur.id; })) list.unshift(cur);
+      var existing = list.filter(function (x) { return x.vault && x.vault.path === path; })[0];
+      if (existing) {
+        if (existing.vault.sha === sha) {
+          openDraft(existing, true); setView("write"); hideSheet(false); toast("已打开「" + path + "」");
+          return { ok: true, id: existing.id, path: path };
+        }
+        if (existing.updated <= (existing.vault.syncedAt || 0)) {
+          var refreshed = fromVaultRemote(content, path, sha);
+          refreshed.id = existing.id; refreshed.created = existing.created;
+          openDraft(refreshed, true); store.set("d." + refreshed.id, refreshed);
+          setView("write"); hideSheet(false); toast("已刷新远端最新版本");
+          return { ok: true, id: refreshed.id, path: path };
+        }
+      }
+      var loaded = fromVaultRemote(content, path, sha);
+      openDraft(loaded, true); store.set("d." + loaded.id, loaded);
+      if (index.ids.indexOf(loaded.id) < 0) { index.ids.push(loaded.id); index.active = loaded.id; writeIndex(); }
+      $("#draft-n").textContent = index.ids.length;
+      setView("write"); hideSheet(false);
+      toast("已从远端笔记库载入 " + path);
+      return { ok: true, id: loaded.id, path: path };
+    } catch (e) {
+      toast("载入失败：" + (e && e.message || e));
+      return { ok: false, reason: "error", status: e && e.status };
+    }
+  }
+  async function syncPullList() {
+    var box = $("#sync-remote-list");
+    if (!syncConfigured()) { renderSyncMsg("bad", "请先填写并保存有效的同步配置。"); return []; }
+    if (box) box.innerHTML = '<p class="hint">读取远端目录…</p>';
+    try {
+      var items = [];
+      if (syncCfg.mode === "cloud") {
+        var tr = await cloudReq("GET", "/api/v1/tree");
+        items = ((tr && tr.files) || []).filter(function (f) { return f.kind === "md"; }).map(function (f) {
+          return { path: f.path, title: f.title || f.path.split("/").pop(), view: f.view || "blog", sha: f.sha };
+        });
+      } else {
+        var br = syncCfg.ghBranch || "main", prefix = cleanVaultDir(syncCfg.ghDir);
+        var gt = await vaultGhReq("GET", "/git/trees/" + encodeURIComponent(br) + "?recursive=1");
+        items = ((gt && gt.tree) || []).filter(function (n) {
+          if (n.type !== "blob" || !/\.md$/i.test(n.path)) return false;
+          if (prefix && n.path.indexOf(prefix + "/") !== 0) return false;
+          return !n.path.split("/").some(function (seg) { return seg[0] === "."; });
+        }).map(function (n) { return { path: n.path, title: n.path.split("/").pop(), view: "", sha: n.sha }; });
+      }
+      items.sort(function (a, b) { return a.path.localeCompare(b.path); });
+      if (box) {
+        box.innerHTML = items.length ? items.map(function (it) {
+          return '<button class="sync-ritem" type="button" data-sync-open="' + esc(it.path) + '">' +
+            '<span class="t">' + esc(it.title) + '</span><small>' + esc(it.path) + "</small></button>";
+        }).join("") : '<p class="hint">远端笔记库还是空的。</p>';
+      }
+      renderSyncMsg("ok", "远端共 " + items.length + " 篇 Markdown 笔记。");
+      return items;
+    } catch (e) {
+      if (box) box.innerHTML = "";
+      renderSyncMsg("bad", "拉取失败：" + esc((e && e.message) || e));
+      return [];
+    }
+  }
+  $("#sync-mode").addEventListener("click", function (e) {
+    var b = e.target.closest("button[data-m]");
+    if (!b) return;
+    syncCfg.mode = b.dataset.m;
+    saveSyncCfg(); renderSyncSheet();
+  });
+  $("#btn-sync-save").addEventListener("click", async function () {
+    readSyncSheetInputs();
+    renderSyncSheet();
+    if (syncCfg.mode === "off") { syncRT.lastErr = ""; syncRT.conflict = null; renderSyncMsg("ok", "已关闭多端同步。"); return; }
+    if (syncCfg.mode === "cloud") {
+      if (!resolveCloudBase() || !cloudTok.get()) { renderSyncMsg("bad", "请填写云端 Hub 地址与 Sync Token。"); return; }
+      try {
+        var ping = await cloudReq("GET", "/api/v1/ping");
+        syncRT.lastErr = ""; syncRT.lastOkAt = Date.now();
+        renderSyncSheet();
+        renderSyncMsg("ok", "云端 Hub 连接成功（HEAD <code>" + esc((ping && ping.head) || "-") + "</code>）。");
+        syncFlush({ force: true });
+      } catch (e) {
+        syncRT.lastErr = (e && e.message) || "连接失败";
+        renderSyncSheet();
+        renderSyncMsg("bad", "连接失败：" + esc(syncRT.lastErr));
+      }
+      return;
+    }
+    if (!/^[A-Za-z0-9_.-]+\/[A-Za-z0-9_.-]+$/.test(syncCfg.ghRepo)) { renderSyncMsg("bad", "请填写 owner/repo 格式的笔记库名称。"); return; }
+    if (!tok.get() || tokBad) { renderSyncMsg("bad", "请先在「GitHub 令牌」设置可用 token。"); return; }
+    try {
+      var meta = await vaultGhReq("GET", "");
+      syncRT.lastErr = ""; syncRT.lastOkAt = Date.now();
+      renderSyncSheet();
+      renderSyncMsg("ok", "GitHub 笔记库连接成功：<code>" + esc((meta && meta.full_name) || syncCfg.ghRepo) + "</code>。");
+      syncFlush({ force: true });
+    } catch (e) {
+      syncRT.lastErr = ghMsg(e);
+      renderSyncSheet();
+      renderSyncMsg("bad", "验证失败：" + esc(syncRT.lastErr));
+    }
+  });
+  $("#btn-sync-pull").addEventListener("click", syncPullList);
+  $("#btn-sync-flush").addEventListener("click", function () { saveNow(); syncEnqueue(cur, { immediate: true }); });
+  $("#btn-sync-now").addEventListener("click", function () {
+    saveNow();
+    syncEnqueue(cur, { immediate: true });
+    toast("正在同步 " + vaultPathOf(cur));
+  });
+  $("#btn-sync-clear").addEventListener("click", function () {
+    cloudTok.clear();
+    syncCfg = Object.assign({}, SYNC_CFG_DEFAULT);
+    saveSyncCfg();
+    syncQueue = {}; saveSyncQueue();
+    syncRT.lastErr = ""; syncRT.conflict = null; syncRT.remoteAssets = null;
+    if ($("#sync-remote-list")) $("#sync-remote-list").innerHTML = "";
+    renderSyncSheet();
+    renderSyncMsg("ok", "已清除这台设备上的同步配置与令牌。");
+  });
+  $("#sync-remote-list").addEventListener("click", function (e) {
+    var b = e.target.closest("[data-sync-open]");
+    if (b) loadVaultPath(b.dataset.syncOpen);
+  });
+  $("#sync-msg").addEventListener("click", function (e) {
+    if (e.target.id === "btn-sync-use-remote" && syncRT.conflict) {
+      loadVaultPath(syncRT.conflict.path);
+      syncRT.conflict = null; syncRT.lastErr = ""; renderSyncSheet();
+    } else if (e.target.id === "btn-sync-force-push" && syncRT.conflict) {
+      saveNow();
+      syncEnqueue(cur, { immediate: true, forceOverwrite: true });
+    }
+  });
+  window.addEventListener("online", function () { if (queueKeys().length) syncFlush({ force: true }); });
+  document.addEventListener("visibilitychange", function () { if (!document.hidden && queueKeys().length && navigator.onLine !== false) syncFlush(); });
+
   /* ================= boot ================= */
   $$("[data-pix]").forEach(function (el) { el.innerHTML = pixSvg(PIX[el.dataset.pix]); });
   (function favicon() {
@@ -4165,12 +4997,18 @@ html.is-vault [data-k="img"] { display: none; }
   document.addEventListener("visibilitychange", function () { if (document.hidden) saveNow(); });
   window.addEventListener("pagehide", saveNow);
 
+  renderSyncControls();
+  $("#sync-pill").addEventListener("click", function () { showSheet("sync"); });
+  if (queueKeys().length && syncConfigured() && navigator.onLine !== false) setTimeout(function () { syncFlush(); }, 400);
+
   if (/^https?:$/.test(location.protocol)) { $("#brand").href = "../"; $("#brand").title = "返回博客"; }
   var askPath = new URLSearchParams(location.search).get("path");
   if (askPath !== null) {
     /* drop ?path= so a reload resumes the local draft instead of re-asking */
     try { history.replaceState(history.state, "", location.pathname + location.hash); } catch (e) { /* file:// */ }
-    loadRemote(askPath);
+    var vPath = !normPath(askPath) ? normVaultPath(askPath) : "";
+    if (vPath && (syncCfg.mode === "cloud" || (!syncConfigured() && resolveCloudBase()))) loadVaultPath(vPath);
+    else loadRemote(askPath);
   }
 
   if (/^https?:$/.test(location.protocol)) {
@@ -4193,6 +5031,32 @@ html.is-vault [data-k="img"] { display: none; }
     plan: function () { var p = publishPlan(cur); p.prTitle = prTitle(p, false); p.prBody = prBody(p, cur, false); return p; },
     publish: publish, load: loadRemote, fromRemote: fromRemote, normPath: normPath,
     buildOf: buildFile, pathOf: pathOf,
+    showSheet: showSheet,
+    sync: {
+      config: function (next, tokenVal, remember) {
+        if (next) {
+          syncCfg = Object.assign({}, SYNC_CFG_DEFAULT, syncCfg, next);
+          saveSyncCfg();
+          if (typeof tokenVal === "string") cloudTok.set(tokenVal, remember !== false);
+          renderSyncControls();
+        }
+        return Object.assign({}, syncCfg);
+      },
+      status: function () {
+        return {
+          mode: syncCfg.mode, configured: syncConfigured(), busy: syncRT.busy,
+          queueCount: queueKeys().length, queuedIds: queueKeys(),
+          lastOkAt: syncRT.lastOkAt, lastErr: syncRT.lastErr, conflict: syncRT.conflict
+        };
+      },
+      now: function (opts) {
+        saveNow();
+        if (!syncEnqueue(cur, { immediate: true, forceOverwrite: !!(opts && opts.forceOverwrite) })) return Promise.resolve({ ok: false, reason: "skipped" });
+        return syncRT.flushPromise || Promise.resolve({ ok: true });
+      },
+      flush: syncFlush, pull: syncPullList, open: loadVaultPath,
+      pathOf: vaultPathOf, blobSha: gitBlobSha1, effectiveView: effectiveView
+    },
     images: {
       open: openImages,
       list: function () {
